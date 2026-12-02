@@ -24,6 +24,12 @@ mlruns/
 /Sound sample/
 /fragments/
 /Python/mydata/
+/data/fragments/colab_labeled_500/
+/data/fragments/**/*.wav
+/data/fragments/**/*.WAV
+/data/work_tmp/
+/bird_classifier_project*/
+*.zip
 
 # Временные файлы Office
 ~$*
