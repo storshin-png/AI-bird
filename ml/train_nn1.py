@@ -18,6 +18,8 @@ from torch.utils.data import Dataset, DataLoader
 from pathlib import Path
 from sklearn.metrics import f1_score, precision_score, recall_score, accuracy_score
 
+from window_config import load_window_config
+
 
 # ============================================================
 # АРХИТЕКТУРА: компактная DS-CNN для Edge
@@ -74,11 +76,16 @@ class NN1_DS_CNN(nn.Module):
 # DATALOADER (с SpecAugment для train)
 # ============================================================
 class BirdSpectrogramDataset(Dataset):
-    def __init__(self, manifest_path, spectro_dir, split, augment=False):
+    def __init__(self, manifest_path, spectro_dir, split, augment=False, window_config=None):
         self.df = pd.read_csv(manifest_path)
         self.df = self.df[self.df["split"] == split].reset_index(drop=True)
         self.spectro_dir = Path(spectro_dir)
         self.augment = augment
+        cfg = load_window_config(Path(window_config) if window_config else None)
+        # кадры по hop контракта; чужую длину подрезаем/добиваем, не смешиваем в батче
+        self.expected_frames = int(
+            cfg["window_length_sec"] * cfg["sample_rate"] / cfg["hop_length"]
+        ) + 1
 
         if len(self.df) == 0:
             print(f"[WARN] Нет фрагментов в сплите '{split}'")
@@ -94,7 +101,22 @@ class BirdSpectrogramDataset(Dataset):
         if not npy_path.exists():
             raise FileNotFoundError(f"Спектрограмма не найдена: {npy_path}")
 
-        spectrogram = np.load(npy_path).astype(np.float32)
+        spectrogram = np.load(npy_path)
+        if spectrogram.ndim == 3 and spectrogram.shape[0] == 1:
+            spectrogram = spectrogram[0]
+        spectrogram = spectrogram.astype(np.float32)
+        frames = spectrogram.shape[-1]
+        if frames < self.expected_frames:
+            # shortcut: pad without source wav, regenerate spectrograms when wavs appear
+            pad = self.expected_frames - frames
+            spectrogram = np.pad(
+                spectrogram,
+                ((0, 0), (0, pad)),
+                mode="constant",
+                constant_values=float(spectrogram.min()),
+            )
+        elif frames > self.expected_frames:
+            spectrogram = spectrogram[..., : self.expected_frames]
 
         # Нормализация per-sample
         std = spectrogram.std()
