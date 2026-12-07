@@ -19,6 +19,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from .logs import get_logger
+from .tracking import update_tracking
 from .payloads import EventPayload, HeartbeatPayload, Kind, Rejected, TelemetryPayload, parse_payload, parse_topic
 
 log = get_logger("ingest")
@@ -77,6 +78,16 @@ _INSERT_BEARING = text(
 )
 
 
+EVENT_LOCK = text('SELECT pg_advisory_xact_lock(hashtextextended(:event_id, 0))')
+
+
+async def lock_event(conn, event_id):
+    await conn.execute(
+        EVENT_LOCK,
+        {'event_id': str(event_id)},
+    )
+
+
 class IngestService:
     def __init__(self, engine: AsyncEngine, topic_prefix: str = "birdnet", max_future_skew: int = 300, clock=None):
         self._engine = engine
@@ -112,6 +123,7 @@ class IngestService:
                 if device.status == "retired":
                     raise Rejected("device_retired", parsed.device_id)
                 if parsed.kind is Kind.EVENT:
+                    await lock_event(conn, payload.event_id)
                     stored = await self._event(conn, parsed.device_id, device.client_id, payload)
                 else:
                     stored = await self._telemetry(conn, parsed.device_id, payload)
@@ -189,4 +201,5 @@ class IngestService:
                     "bearing_quality": p.bearing_quality,
                 },
             )
+            await update_tracking(conn, params, client_id, p.track_id)
         return True

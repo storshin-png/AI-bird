@@ -96,7 +96,7 @@ class Db:
 
     def cleanup(self):
         like = f"t{self.tag}-%"
-        for table in ("bearings", "telemetry", "events", "maintenance_logs"):
+        for table in ("tracks", "bearings", "telemetry", "events", "maintenance_logs"):
             self.exec(f"DELETE FROM {table} WHERE device_id LIKE :p", p=like)
         self.exec("DELETE FROM devices WHERE device_id LIKE :p", p=like)
         self.exec("DELETE FROM clients WHERE name = :n", n=f"test-{self.tag}")
