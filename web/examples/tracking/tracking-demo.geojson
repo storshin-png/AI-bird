@@ -1,0 +1,87 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "53d9185a-024c-4c1b-8373-3d702eb61811",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            59,
+            53.4
+          ],
+          [
+            59.007836852,
+            53.426545849
+          ]
+        ]
+      },
+      "properties": {
+        "device_id": "demo-001",
+        "ts": "2026-12-07T05:10:50.575814+00:00",
+        "level": "L0",
+        "bearing": 10,
+        "bearing_change": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "f7f7d7c8-45d5-4c39-9b38-7cf9a1aa6aea",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            59,
+            53.4
+          ],
+          [
+            58.992163148,
+            53.426545849
+          ]
+        ]
+      },
+      "properties": {
+        "device_id": "demo-001",
+        "ts": "2026-12-07T05:10:40.007449+00:00",
+        "level": "L0",
+        "bearing": 350,
+        "bearing_change": null
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "d600f88f-85c2-4948-b012-d2cb1d7a44ce",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              59,
+              53.4
+            ],
+            [
+              58.992163148,
+              53.426545849
+            ],
+            [
+              59.007836852,
+              53.426545849
+            ],
+            [
+              59,
+              53.4
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "device_id": "demo-001",
+        "ts": "2026-12-07T05:10:40.007449+00:00",
+        "level": "L1",
+        "bearing": 0,
+        "bearing_change": 20
+      }
+    }
+  ]
+}
