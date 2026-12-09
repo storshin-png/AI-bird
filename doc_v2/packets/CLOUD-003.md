@@ -1,15 +1,19 @@
 # CLOUD-003. Docker-стенд Backend для команды с доступом с карты
 
-Статус: открыт
+Статус: закрыт (сдан)
 Дата: 2026-12-09
+Закрыт: 2026-12-09
 Кто выдал: руководитель проекта (`project-lead`)
 Исполнитель: `backend-agent`
 Зона: `cloud/`
 Ветка: `cloud/docker-demo`
+PR: #37 (влит в `main`)
 Направление: `doc_v2/directions/2026-12-09-local-then-docker.md` (уточнение CEO: любой запускает Docker, веб по порту показывает результаты на карте; в первую очередь Backend)
 ТЗ: `doc_v2/agents/04_BACKEND.md`
 Спека: уже влитый контур auth, MQTT/REST, WAV/Celery, `GET /api/v1/tracks`
 Вливает: CEO, GitHub `storshin-png`
+
+Итог: `docker compose --profile demo up -d --build` поднимает auth/API/seed; логин `demo@aibird.local` / `aibird-demo-stand`. Инструкция для команды: `doc_v2/instructions/STAND_LOCAL.md`.
 
 ## Входы
 
