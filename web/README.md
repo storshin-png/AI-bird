@@ -23,6 +23,8 @@ URL Backend задаются через `VITE_AUTH_URL` и `VITE_API_URL` (см.
 
 ## Docker
 
+Полная пошаговая инструкция стенда (Backend + карта + логин): [`../doc_v2/instructions/STAND_LOCAL.md`](../doc_v2/instructions/STAND_LOCAL.md).
+
 Backend должен быть уже поднят (пакет CLOUD-003 или локальный smoke). Затем:
 
 ```text

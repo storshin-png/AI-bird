@@ -15,13 +15,15 @@
 | `firmware/` | Прошивка датчика |
 | `hardware/` | Схема, корпус, стенд, закупка |
 | `ml/` | Нарезка, спектрограммы, обучение |
-| `cloud/` | Приём данных, пайплайн, трекинг. Демо Docker: `cd cloud && docker compose --profile demo up -d --build` (см. `cloud/README.md`) |
-| `web/` | Карта и кабинеты |
+| `cloud/` | Приём данных, пайплайн, трекинг. Демо Docker: см. пошаговую инструкцию `doc_v2/instructions/STAND_LOCAL.md` и `cloud/README.md` |
+| `web/` | Карта и кабинеты (после Backend — тоже в `STAND_LOCAL.md`) |
 | `data/` | Правила датасета; сами записи живут локально |
 
 Люди управляют агентами по `doc_v2/COLLABORATION.md` и открывают pull request. В `main` вливает CEO. На каждый запрос GitHub запускает проверку `ci`.
 
 Как вносить изменения: `CONTRIBUTING.md`.
+
+**Локальный демо-стенд у себя:** пошагово — [`doc_v2/instructions/STAND_LOCAL.md`](doc_v2/instructions/STAND_LOCAL.md) (Backend + карта, логин демо).
 
 ## Что не коммитится
 
