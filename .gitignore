@@ -38,3 +38,9 @@ mlruns/
 # ОС
 Thumbs.db
 Desktop.ini
+
+# Локальные материалы CEO / производство (не пушить)
+/LOCAL_ONLY.md
+/hardware/gadget-simple/
+/doc_v2/product/stand-acceptance-checklist.md
+
