@@ -1,0 +1,12 @@
+name: aibird-web
+
+services:
+  web:
+    build:
+      context: .
+      args:
+        VITE_AUTH_URL: ${VITE_AUTH_URL:-http://127.0.0.1:8001}
+        VITE_API_URL: ${VITE_API_URL:-http://127.0.0.1:8000}
+    ports:
+      - "127.0.0.1:4173:80"
+    restart: unless-stopped
