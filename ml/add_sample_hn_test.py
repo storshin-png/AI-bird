@@ -1,9 +1,9 @@
 """
-Добавить hard-negatives из Source/Sample в test манифеста NN1.
+Добавить hard-negatives из Source/Sample в манифест NN1.
 
-Ожидает уже нарезанный манифест data/work_tmp/manifest_fragments.csv
-(после cut_fragments по staged Sample). XC-птиц и короткие клипы не включает —
-в staging кладут только помехи.
+Часть источников — в train (дообучение), часть — holdout в test.
+Сплит строго по целому source_file. Ожидает нарезанный
+data/work_tmp/manifest_fragments.csv после cut_fragments.
 """
 
 from __future__ import annotations
@@ -17,6 +17,24 @@ from pathlib import Path
 from window_config import load_window_config
 
 REPO = Path(__file__).resolve().parents[1]
+
+# Дообучение на трудных помехах.
+TRAIN_SOURCES = {
+    "forest-stream-3d-surround-sound",
+    "Звук цикад ночью в лесу",
+    "Звук сверчка в лесу темной ночью",
+    "pleasant-summer-morning-forest-noise",
+    "Две такие пчелы летают в саду",
+    "Мотоцикл не хочет заводиться",
+}
+
+# Holdout: другой ручей, ветер, проезд мотоцикла, crack.
+TEST_SOURCES = {
+    "forest-stream",
+    "wind-noise-in-the-forest-forest-wind-sways-the-trees",
+    "Мотоцикл проезжает мимо по дороге",
+    "crackling-sonorous-forest",
+}
 
 
 def category(source: str) -> str:
@@ -41,7 +59,7 @@ def category(source: str) -> str:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Sample HN → test split")
+    parser = argparse.ArgumentParser(description="Sample HN → train/test")
     parser.add_argument(
         "--manifest",
         type=Path,
@@ -69,23 +87,30 @@ def main() -> None:
     for row in cut_rows:
         if row["fragment_id"] in existing_ids:
             continue
+        src = row["source_file"]
+        if src in TRAIN_SOURCES:
+            split = "train"
+        elif src in TEST_SOURCES:
+            split = "test"
+        else:
+            raise SystemExit(f"source не в TRAIN/TEST списках: {src}")
         added.append(
             {
                 "fragment_id": row["fragment_id"],
-                "source_file": row["source_file"],
+                "source_file": src,
                 "start_ms": row["start_ms"],
                 "duration_sec": row["duration_sec"],
                 "rms": row["rms"],
                 "label": "no_bird",
-                "fragment_type": category(row["source_file"]),
-                "split": "test",
+                "fragment_type": category(src),
+                "split": split,
                 "window_config": window_json,
                 "origin": "sample_hn",
             }
         )
 
     train_val = {row["source_file"] for row in rows if row["split"] in {"train", "val"}}
-    leak = train_val & {row["source_file"] for row in added}
+    leak = train_val & {row["source_file"] for row in added if row["split"] == "test"}
     if leak:
         raise SystemExit(f"утечка source_file: {sorted(leak)}")
 
@@ -97,6 +122,7 @@ def main() -> None:
         writer.writerows(combined)
 
     print(f"added {len(added)} → {args.manifest} total={len(combined)}")
+    print("sample_hn split", dict(Counter(row["split"] for row in added)))
     print("types", dict(Counter(row["fragment_type"] for row in added)))
     print(
         "test",

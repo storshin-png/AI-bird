@@ -27,14 +27,14 @@
 | colab | 500 | 403 | 91 | 0 | 6 |
 | for_review | 128 | 114 | 12 | 0 | 2 |
 | field_ls | 817 | 149 | 245 | 423 | 0 |
-| sample_hn | 317 | 0 | 0 | 317 | 0 |
-| **всего** | **6343** | **2917** | **1164** | **740** | **1522** |
+| sample_hn | 317 | 196 | 0 | 121 | 0 |
+| **всего** | **6343** | **3113** | **1164** | **544** | **1522** |
 
 - `origin=field_ls` для всех 817 с локальным wav.
 - Colab и for_review в test не клались.
 - Бывший test FINAL (`field_002` / `004` / `008`, почти сплошной no_bird) переведён в train/val, иначе снова ломает F1.
 - FINAL без wav по-прежнему `skip`.
-- `origin=sample_hn`: hard-negatives из `Source/Sample` (только test, все `no_bird`).
+- `origin=sample_hn`: hard-negatives из `Source/Sample` — часть в train, holdout в test.
 
 ## Сплит
 
@@ -44,25 +44,30 @@
 
 `field_025`, `field_028`, `field_031`, `field_033`, `field_036`, `field_040`, `field_042`, `field_047`, `field_049`, `field_051`.
 
-Полевой test: **184 bird / 239 no_bird**. Плюс Sample HN: **317 no_bird**. Итого test **740** (184 bird / 556 no_bird).
+Полевой test: **184 bird / 239 no_bird**. Sample HN holdout: **121 no_bird**. Итого test **544**.
 
 ### Sample hard-negatives
 
-Вход: `Source/Sample/`. Нарезка `cut_fragments.py` (окно 2.5 с, hop 2.5 с, mono). Скрипт дописи: `ml/add_sample_hn_test.py`.
+Вход: `Source/Sample/`. Нарезка `cut_fragments.py` (окно 2.5 с, hop 2.5 с, mono). Скрипт: `ml/add_sample_hn_test.py`.
 
 Взяты помехи: ручей, ветер, цикады, сверчок, пчёлы, мотоцикл, crackling/forest-noise.  
 Не брались: XC-записи птиц, `living-summer-morning-forest` (сомнительная метка), дубликат `forest-stream (1)`, клип короче 2.5 с.
 
-| тип (`fragment_type`) | окон |
-|---|---:|
-| hn_stream | 117 |
-| hn_wind | 93 |
-| hn_cicada | 53 |
-| hn_forest_noise | 20 |
-| hn_bee | 17 |
-| hn_cricket | 8 |
-| hn_motorcycle | 8 |
-| hn_crack | 1 |
+**Train (196):** `forest-stream-3d-surround-sound`, цикады, сверчок, forest-noise, пчёлы, «мотоцикл не заводится».  
+**Test holdout (121):** `forest-stream` (другой файл ручья), ветер, «мотоцикл проезжает», crackling.
+
+| тип | train | test holdout |
+|---|---:|---:|
+| hn_stream | 97 | 20 |
+| hn_wind | 0 | 93 |
+| hn_cicada | 53 | 0 |
+| hn_forest_noise | 20 | 0 |
+| hn_bee | 17 | 0 |
+| hn_cricket | 8 | 0 |
+| hn_motorcycle | 1 | 7 |
+| hn_crack | 0 | 1 |
+
+Отдельного holdout для цикад/сверчка нет (по одному файлу на тип — целиком в train).
 
 ## Спектрограммы
 
@@ -82,42 +87,41 @@
 
 ## Обучение
 
-`ml/train_nn1.py`, CPU, 15 эпох, early stop. Лучшая модель по val F1 (эпоха 5).
+### v1 — без Sample в train
+
+`ml/train_nn1.py`, CPU, 15 эпох. Веса: `data/work_tmp/nn1_field_ls/nn1_best.pth`.
+
+| | field test | Sample HN (все 317 в test) |
+|---|---:|---:|
+| F1 | 0.796 | — |
+| FP rate на no_bird | 0.268 | **0.407** |
+
+До дообучения: ручей FP 0.66, цикады 0.43, сверчок/forest-noise 1.0; ветер/пчёлы 0.
+
+### v2 — дообучение с Sample HN в train
+
+Тот же скрипт, train 3113 / val 1164 / test 544, 20 эпох, early stop. Лучшая по val F1 (эпоха 10).  
+Веса: `data/work_tmp/nn1_field_ls_hn/nn1_best.pth` (вне git).
 
 | | |
 |---|---|
-| val F1 | 0.960 |
-| test F1 (только field) | **0.796** |
-| test precision (field) | 0.719 |
-| test recall (field) | 0.891 |
-| test F1 (field + Sample HN) | **0.606** |
-| Sample HN FP rate | **0.407** (129/317) |
+| val F1 | **0.971** |
+| test F1 (field + HN holdout) | **0.870** |
+| test precision | 0.850 |
+| test recall | 0.891 |
+| field-only F1 | **0.870** |
+| field FP rate | 0.121 (29/239) |
+| Sample HN holdout FP | **0.000** (0/121) |
 | параметры | 134 146 |
-| FP32 | 524 КБ |
-| оценка INT8 | 131 КБ |
+| FP32 / INT8 оценка | 524 / 131 КБ |
 
-Скрипт пишет `PASS` по своему порогу val F1 ≥ 0.85. Цель MVP **test F1 ≥ 0.90** на полевом test **не достигнута** (0.796). Относительно яруса 1 (test F1 = 0 при 1× bird) полевой test стал осмысленным.
+Holdout по типам после дообучения: stream 0/20, wind 0/93, motorcycle 0/7, crack 0/1.
 
-### Отсечение Sample HN текущей моделью (без дообучения)
-
-| тип | n | FP rate |
-|---|---:|---:|
-| hn_wind | 93 | **0.000** |
-| hn_bee | 17 | **0.000** |
-| hn_crack | 1 | **0.000** |
-| hn_motorcycle | 8 | 0.125 |
-| hn_cicada | 53 | 0.434 |
-| hn_stream | 117 | 0.658 |
-| hn_cricket | 8 | **1.000** |
-| hn_forest_noise | 20 | **1.000** |
-
-Ветер и пчёлы отсекаются; ручей/цикады/сверчок/лесной шум — нет. Модель на Sample HN не дообучалась.
-
-Веса локально: `data/work_tmp/nn1_field_ls/nn1_best.pth` (вне git).
+Скрипт: `PASS` (val F1 ≥ 0.85). Цель MVP **test F1 ≥ 0.90** на полевом test **ещё не достигнута** (0.870).
 
 ## Итог для CEO
 
-1. `Source/Bird_practic` — нужный ярус 2; звук и метки согласованы.
-2. Датасет и обучение прогнаны нашим пайплайном; чужие 22 кГц спектры не принимались.
-3. `Source/Sample` добавлен в test как `sample_hn` (317 окон): показывает слабое отсечение ручья/цикад/сверчка.
-4. DoD F1 ≥ 0.90 ещё не закрыт; следующий рычаг — дообучение на hard-negatives / разметка остальных фрагментов Bird_practic / добор FINAL wav.
+1. `Source/Bird_practic` + `Source/Sample` подключены нашим пайплайном.
+2. Дообучение на 196 Sample HN улучшило полевой F1 **0.80 → 0.87** и обнулило FP на holdout ручей/ветер/мотоцикл.
+3. Цикады/сверчок были только в train (нет второго файла для holdout) — обобщение на новые записи этих классов ещё не доказано.
+4. DoD F1 ≥ 0.90 не закрыт; следующий рычаг — больше разнородных HN / разметка остальных Bird_practic / FINAL wav.
