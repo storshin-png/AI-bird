@@ -2,3 +2,7 @@
 aiomqtt==2.3.0
 paho-mqtt==2.1.0
 structlog==24.4.0
+
+boto3==1.40.45
+celery[redis]==5.5.3
+python-multipart==0.0.22
