@@ -4,6 +4,8 @@
 
 ## Демо для команды (одна команда)
 
+Пошаговая инструкция для участника (клон → Backend → карта → вход): [`../doc_v2/instructions/STAND_LOCAL.md`](../doc_v2/instructions/STAND_LOCAL.md).
+
 Нужны Docker Desktop (или Docker Engine + Compose v2) и клон репозитория. Из каталога `cloud/`:
 
 ```text
