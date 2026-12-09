@@ -1,8 +1,63 @@
 # Облако
 
-Локальный стенд подготовки, схема БД MVP, модуль авторизации и приём телеметрии по MQTT с REST устройств. Приём WAV сохраняет файл в S3 и публикует задачу в Celery. Пайплайн моделей и трекинг ещё впереди.
+Локальный стенд подготовки: схема БД MVP, auth, MQTT/REST, WAV/Celery, треки L0/L1 и Docker-демо для карты.
 
-## Состав
+## Демо для команды (одна команда)
+
+Нужны Docker Desktop (или Docker Engine + Compose v2) и клон репозитория. Из каталога `cloud/`:
+
+```text
+docker compose --profile demo up -d --build
+```
+
+Что поднимается: PostgreSQL+PostGIS+Timescale, MQTT, Redis, S3 (Silo), миграции Alembic, auth `:8001`, API `:8000`, MQTT-ingest, Celery WAV-worker, бакет WAV и демо-сид (пользователь + датчики + события/треки).
+
+| Что | Адрес |
+|---|---|
+| Auth OpenAPI | http://127.0.0.1:8001/docs |
+| API OpenAPI | http://127.0.0.1:8000/docs |
+| Логин демо | `demo@aibird.local` / `aibird-demo-stand` (см. `.env.example`) |
+| URL для фронта | `VITE_AUTH_URL=http://127.0.0.1:8001`, `VITE_API_URL=http://127.0.0.1:8000` |
+| CORS | origins из `.env.example` (`4173` / `8080` / `5173`) |
+
+Проверка после старта (когда `demo-seed` завершился с кодом 0):
+
+```text
+docker compose --profile demo ps
+curl -s -X POST http://127.0.0.1:8001/api/v1/auth/login -H "Content-Type: application/json" -d "{\"email\":\"demo@aibird.local\",\"password\":\"aibird-demo-stand\"}"
+```
+
+С токеном из ответа:
+
+```text
+curl -s http://127.0.0.1:8000/api/v1/devices?format=geojson -H "Authorization: Bearer <access_token>"
+curl -s http://127.0.0.1:8000/api/v1/tracks -H "Authorization: Bearer <access_token>"
+```
+
+Оба GeoJSON должны содержать `features`. Карта (пакет GIS-002) смотрит на те же `VITE_*` URL.
+
+Остановка:
+
+```text
+docker compose --profile demo down
+```
+
+Тома сохраняются. Полный сброс данных стенда: `docker compose --profile demo down -v`.
+
+Логи сида: `docker compose logs demo-seed`.
+
+### Публикация образа (делает CEO)
+
+Сборка локально уже в команде выше (`image: aibird-stand-app:demo`). Пример выгрузки в GHCR после тега:
+
+```text
+docker tag aibird-stand-app:demo ghcr.io/<org>/aibird-stand-app:demo
+docker push ghcr.io/<org>/aibird-stand-app:demo
+```
+
+Секреты боевых сред в образ и в git не класть — только значения из `.env.example`.
+
+## Состав инфраструктуры
 
 | Сервис | Образ | Порт на этой машине |
 |---|---|---|
@@ -10,14 +65,16 @@
 | Брокер MQTT | `eclipse-mosquitto:2.0` | 127.0.0.1:1883 |
 | Хранилище, совместимое с S3 | `pgsty/silo:RELEASE.2026-09-16T00-00-00Z` | API 127.0.0.1:9000, консоль 127.0.0.1:9001 |
 | Redis | `redis:7.4-alpine` | 127.0.0.1:6379 |
+| Auth (профиль `demo`) | сборка `Dockerfile` | 127.0.0.1:8001 |
+| API устройств/WAV/tracks (профиль `demo`) | тот же образ | 127.0.0.1:8000 |
 
 Образ `minio/minio` с открытых реестров больше не скачивается. Silo принимает те же `MINIO_ROOT_USER` и `MINIO_ROOT_PASSWORD` и ту же команду `server /data`.
 
 Пароли лежат в `.env.example` и годятся только для этого стенда. Порты слушаются на `127.0.0.1`. Брокер MQTT на стенде без пароля: слушатель доступен только с этой машины.
 
-Повторный `docker compose up -d` поднимает те же сервисы. Именованные тома создаёт Compose, править их вручную не нужно.
+RSA-ключи JWT в демо создаются при старте контейнера `auth` в томе `auth_keys` (в git не попадают).
 
-## Запуск
+## Только инфраструктура (без приложений)
 
 Из каталога `cloud/`:
 
@@ -27,9 +84,7 @@ docker compose up -d
 
 Полный прогон на машине с Docker и Python 3.12: из каталога `cloud/` команда `python local_smoke.py`. Отчёт пишется в `SMOKE.md`. Пароль пользователя прогона в файл не попадает. Приём WAV выполняется, только если в окружении заданы `WAV_S3_BUCKET` и `WAV_CELERY_BROKER_URL`.
 
-## Остановка
-
-Из каталога `cloud/`:
+## Остановка инфраструктуры
 
 ```text
 docker compose down
@@ -37,7 +92,7 @@ docker compose down
 
 Данные в томах остаются. `docker compose down -v` удаляет тома стенда.
 
-## Проверка
+## Проверка инфраструктуры
 
 ```text
 docker compose ps
@@ -52,7 +107,7 @@ docker compose exec mqtt mosquitto_pub -h 127.0.0.1 -t stand/ping -m ok
 
 ## Схема БД
 
-Миграции Alembic лежат в `db/`. ER-диаграмма — `db/ER.md`.
+Миграции Alembic лежат в `db/`. ER-диаграмма — `db/ER.md`. В профиле `demo` миграции до `head` применяет сервис `migrate` при старте.
 
 | Миграция | Что делает |
 |---|---|
@@ -67,7 +122,7 @@ docker compose exec mqtt mosquitto_pub -h 127.0.0.1 -t stand/ping -m ok
 
 WAV в объектном хранилище живут 12 месяцев. Это правило бакета, оно задаётся вместе с приёмом WAV, а не в этих миграциях.
 
-### Подготовка, один раз
+### Подготовка, один раз (без демо-профиля)
 
 Нужен Python 3.12. Из каталога `cloud/db/`:
 
@@ -134,7 +189,7 @@ docker compose exec postgres psql -U aibird -d aibird -c "SELECT count(*), count
 python -m simulator --register --mqtt 127.0.0.1:1883
 ```
 
-Подробности — `simulator/README.md`.
+В профиле `demo` симулятор запускает сервис `demo-seed` (`--no-wav`, фиксированный seed). Подробности — `simulator/README.md`.
 
 ## Тесты
 
