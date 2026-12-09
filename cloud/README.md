@@ -25,6 +25,8 @@
 docker compose up -d
 ```
 
+Полный прогон на машине с Docker и Python 3.12: из каталога `cloud/` команда `python local_smoke.py`. Отчёт пишется в `SMOKE.md`. Пароль пользователя прогона в файл не попадает. Приём WAV выполняется, только если в окружении заданы `WAV_S3_BUCKET` и `WAV_CELERY_BROKER_URL`.
+
 ## Остановка
 
 Из каталога `cloud/`:
