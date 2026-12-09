@@ -20,7 +20,8 @@ __pycache__/
 mlruns/
 .dvc/cache/
 
-# Аудио и локальные нарезки до записи лицензий в журнале плана
+# Аудио и локальные нарезки (сырьё вне git; лицензии Open Source — журнал §8)
+/Source/
 /Sound sample/
 /fragments/
 /Python/mydata/
