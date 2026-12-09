@@ -127,6 +127,23 @@ button:hover {
   font-weight: 650;
 }
 
+.error-state {
+  color: #7a1f1f;
+  background: #f8e8e4;
+  border-bottom-color: #e0b4ab;
+}
+
+.form-error {
+  margin: 0;
+  color: #7a1f1f;
+  font-size: 0.92rem;
+}
+
+button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
 .species {
   margin: 0;
   padding: 8px 16px 8px 32px;
@@ -134,6 +151,7 @@ button:hover {
 }
 
 .map-area {
+  position: relative;
   flex: 1;
   min-height: 0;
 }
@@ -142,4 +160,57 @@ button:hover {
   height: 100%;
   width: 100%;
   background: #d5ddd2;
+}
+
+.device-card {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 500;
+  width: min(320px, calc(100% - 32px));
+  padding: 16px;
+  background: #f7f4ec;
+  border: 1px solid #c9d3c4;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(28, 36, 28, 0.12);
+}
+
+.device-card-head {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.device-card h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.device-card button {
+  padding: 6px 10px;
+  background: #ece7dc;
+  color: #234237;
+}
+
+.device-card dl {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.device-card dl div {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 8px;
+}
+
+.device-card dt {
+  color: #4d5b4e;
+}
+
+.device-card dd {
+  margin: 0;
+  word-break: break-word;
 }
