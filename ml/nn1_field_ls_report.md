@@ -1,5 +1,7 @@
 # NN1 ярус 2: field_ls из Bird_practic
 
+> F1 0.87 отозван из-за утечки: `field_ls` и `colab` — одни и те же записи. См. `ml/nn1_recording_split_report.md`.
+
 Продолжение ML-004 §5. Источник звука: локально `Source/Bird_practic/` (в git не входит). База — `manifest_nn1_expanded.csv`.
 
 ## Исследование входа
