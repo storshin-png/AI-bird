@@ -46,4 +46,4 @@ model: inherit
 | `ornithologist-agent` | `data/species/`, `data/annotation/` |
 | `field-agent` | `data/field/` |
 
-Первый пакет уже выдан: `doc_v2/packets/ML-001.md` для `ml-agent`.
+После влива пакета в шапке: `Статус: закрыт (...)`, `Закрыт: <дата>`, `PR: #N (влит в main)`, строка `Итог:`.

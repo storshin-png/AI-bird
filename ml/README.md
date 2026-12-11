@@ -26,3 +26,7 @@ python ml/generate_spectrograms.py --input data/fragments --output data/spectrog
 ```text
 python ml/cut_fragments.py --input data/field --output data/fragments --mix-channels
 ```
+
+## Модель для прошивки
+
+`models/nn1_int8/` — NN1 INT8 для ESP-DL на ESP32-S3: `nn1.espdl`, карточка `MODEL_CARD.md` (вход, нормализация, scale входа и выхода, порог, метрики) и `golden_vectors/` для проверки прошивки. Собирается `ml/quantize_nn1_int8.py` из весов FP32, которые лежат вне git. Пакет `ML-006`. Прогон тестовый: test не полевой, метрика MVP не закрыта.
