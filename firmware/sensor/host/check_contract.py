@@ -1,0 +1,152 @@
+"""Сверка sensor с config/window_config.yaml, MODEL_CARD.md и пинами gadget_simple. Numpy не нужен."""
+
+from __future__ import annotations
+
+import hashlib
+import re
+import struct
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+SENSOR = ROOT / "firmware" / "sensor"
+HEADER = SENSOR / "components" / "dsp" / "window_contract.h"
+PREP = SENSOR / "components" / "dsp" / "nn1_prep.h"
+PINS = SENSOR / "main" / "board_pins.h"
+PINS_GADGET = ROOT / "firmware" / "gadget_simple" / "main" / "board_pins.h"
+NN1_CMAKE = SENSOR / "components" / "nn1" / "CMakeLists.txt"
+YAML = ROOT / "config" / "window_config.yaml"
+MEL_SOURCE = ROOT / "ml" / "generate_spectrograms.py"
+MODEL_DIR = ROOT / "ml" / "models" / "nn1_int8"
+MODEL = MODEL_DIR / "nn1.espdl"
+CARD = MODEL_DIR / "MODEL_CARD.md"
+MODEL_LIMIT = 500 * 1024
+
+
+def parse_yaml(path: Path) -> dict:
+    parsed: dict = {}
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.split("#", 1)[0].strip()
+        if not line or ":" not in line:
+            continue
+        key, value = line.split(":", 1)
+        value = value.strip().strip('"').strip("'")
+        try:
+            parsed[key.strip()] = float(value) if "." in value else int(value)
+        except ValueError:
+            parsed[key.strip()] = value
+    return parsed
+
+
+def parse_defines(text: str) -> dict:
+    found: dict = {}
+    for match in re.finditer(r"^#define\s+(\w+)\s+(\S+)", text, re.M):
+        name, value = match.group(1), match.group(2).strip("()")
+        if value.startswith('"') and value.endswith('"'):
+            found[name] = value[1:-1]
+        elif re.fullmatch(r"-?\d+(\.\d+)?f?", value):
+            found[name] = float(value.rstrip("f")) if "." in value else int(value)
+    return found
+
+
+def npy_header(path: Path) -> tuple[str, bool, tuple]:
+    blob = path.read_bytes()
+    if blob[:6] != b"\x93NUMPY":
+        raise ValueError(f"{path.name}: не npy")
+    if blob[6] == 1:
+        (length,) = struct.unpack_from("<H", blob, 8)
+        text = blob[10 : 10 + length].decode("latin1")
+    else:
+        (length,) = struct.unpack_from("<I", blob, 8)
+        text = blob[12 : 12 + length].decode("latin1")
+    descr = re.search(r"'descr':\s*'([^']+)'", text).group(1)
+    fortran = "True" in re.search(r"'fortran_order':\s*(\w+)", text).group(1)
+    shape = tuple(int(x) for x in re.findall(r"\d+", re.search(r"'shape':\s*\(([^)]*)\)", text).group(1)))
+    return descr, fortran, shape
+
+
+def main() -> int:
+    failed: list[str] = []
+    cfg = parse_yaml(YAML)
+    defines = parse_defines(HEADER.read_text(encoding="utf-8"))
+    rate = int(cfg["sample_rate"])
+
+    def sec(key: str) -> int:
+        return int(float(cfg[key]) * rate)
+
+    expected = {
+        "SAMPLE_RATE": rate,
+        "N_FFT": int(cfg["n_fft"]),
+        "HOP_LENGTH": int(cfg["hop_length"]),
+        "FREQ_MAX": int(cfg["freq_max"]),
+        "WINDOW_SAMPLES": sec("window_length_sec"),
+        "HOP_INFERENCE_BASE_SAMPLES": sec("hop_inference_base_sec"),
+        "HOP_INFERENCE_ADAPTIVE_SAMPLES": sec("hop_inference_adaptive_sec"),
+        "HOP_INFERENCE_HIGH_SAMPLES": sec("hop_inference_high_sensitivity_sec"),
+        "PRE_ROLL_SAMPLES": sec("pre_roll_sec"),
+        "EVENT_WAV_SAMPLES": sec("event_wav_sec"),
+        "WINDOW_FUNCTION_NAME": cfg["window_function"],
+        "REPRESENTATION_NAME": cfg["representation"],
+        "AUDIO_CHANNELS": 4,
+    }
+    mel = re.search(r"^MEL_BANDS\s*=\s*(\d+)", MEL_SOURCE.read_text(encoding="utf-8"), re.M)
+    expected["N_MELS"] = int(mel.group(1)) if mel else None
+    for name, value in expected.items():
+        if defines.get(name) != value:
+            failed.append(f"{name}: прошивка {defines.get(name)!r}, контракт {value!r}")
+
+    if PINS.read_text(encoding="utf-8") != PINS_GADGET.read_text(encoding="utf-8"):
+        failed.append("board_pins.h разошёлся с gadget_simple")
+
+    card = CARD.read_text(encoding="utf-8")
+    data = MODEL.read_bytes()
+    sha = hashlib.sha256(data).hexdigest()
+    card_sha = re.search(r"SHA-256\s*\|\s*`([0-9a-f]{64})`", card)
+    card_bytes = re.search(r"Размер\s*\|\s*([\d\s\u00a0]+)\s*байт", card)
+    if not card_sha or card_sha.group(1) != sha:
+        failed.append(f"SHA-256 nn1.espdl {sha} не совпал с карточкой {card_sha.group(1) if card_sha else None}")
+    if not card_bytes or int(re.sub(r"\D", "", card_bytes.group(1))) != len(data):
+        failed.append(f"размер nn1.espdl {len(data)} не совпал с карточкой")
+    if len(data) > MODEL_LIMIT:
+        failed.append(f"модель {len(data)} байт больше 500 КБ")
+
+    prep = parse_defines(PREP.read_text(encoding="utf-8"))
+    for name, value in (("NN1_INPUT_EXPONENT", -5), ("NN1_OUTPUT_EXPONENT", -4), ("NN1_OUTPUT_LEN", 2),
+                        ("NN1_OUT_BIRD", 1), ("NN1_DEFAULT_THRESHOLD", 0.5)):
+        if prep.get(name) != value:
+            failed.append(f"{name}: {prep.get(name)!r}, по карточке {value!r}")
+    for text in ("(1, 1, 128, 216)", "2⁻⁵", "2⁻⁴", "**1 — `bird`**", "Порог по умолчанию | 0.5"):
+        if text not in card:
+            failed.append(f"в MODEL_CARD.md нет «{text}» — карточка изменилась, сверить прошивку")
+
+    if "ml/models/nn1_int8" not in NN1_CMAKE.read_text(encoding="utf-8"):
+        failed.append("components/nn1/CMakeLists.txt не ссылается на ml/models/nn1_int8")
+    copies = [p for p in SENSOR.rglob("*.espdl")]
+    if copies:
+        failed.append(f"копия модели в firmware/sensor: {copies}")
+
+    golden = MODEL_DIR / "golden_vectors"
+    for n in range(20):
+        for suffix, descr, shape in (("input_int8", "|i1", (128, 216)), ("output_int8", "|i1", (2,)),
+                                     ("logmel", "<f4", (128, 216))):
+            path = golden / f"{n:02d}_{suffix}.npy"
+            if not path.exists():
+                failed.append(f"нет {path.name}")
+                continue
+            got = npy_header(path)
+            if got != (descr, False, shape):
+                failed.append(f"{path.name}: {got}, ожидалось ({descr}, C-порядок, {shape})")
+
+    if failed:
+        print("\n".join(failed))
+        return 1
+    print(
+        f"контракт sensor совпал: окно {expected['WINDOW_SAMPLES']} отсчётов, шаги 44100/88200/22050, "
+        f"pre-roll {expected['PRE_ROLL_SAMPLES']}, событие {expected['EVENT_WAV_SAMPLES']}, 128 мел; "
+        f"nn1.espdl {len(data)} байт, SHA-256 {sha[:12]}… = карточка; 20 golden vectors, int8 C-порядок"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
