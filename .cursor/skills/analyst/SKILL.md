@@ -10,7 +10,7 @@ disable-model-invocation: true
 
 ## Перед разбором
 
-Прочитать рамку в `doc_v2/MVP_SPEC.md` и `config/window_config.yaml`. Текущее задание — самый новый открытый файл `doc_v2/packets/AN-*.md`. Сейчас это `doc_v2/packets/AN-001.md`.
+Прочитать рамку в `doc_v2/MVP_SPEC.md` и `config/window_config.yaml`. Текущее задание — самый новый файл `doc_v2/packets/AN-*.md` со строкой `Статус: открыт` или прямой запрос CEO.
 
 ## Отчёт
 
