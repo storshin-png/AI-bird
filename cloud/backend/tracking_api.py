@@ -1,11 +1,15 @@
 """GeoJSON for single-sensor bearing rays and local tracks."""
 
 import json
+from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy import text
+from pydantic import AwareDatetime
 
 from auth_service import ClientScope, Permission, require_permission, require_scope
+
+from .corridors import build_migration_corridor
 
 router = APIRouter(prefix="/api/v1/tracks", tags=["tracks"])
 can_read = require_permission(Permission.TRACKS_READ)
@@ -58,3 +62,13 @@ async def tracks_geojson(
             for row in rows
         ]
     return {"type": "FeatureCollection", "features": features}
+
+@router.get("/corridors", dependencies=[Depends(can_read)])
+async def corridors_geojson(request: Request, species_id: UUID,
+                            start: AwareDatetime = Query(alias="from"),
+                            end: AwareDatetime = Query(alias="to"),
+                            scope: ClientScope = Depends(client_scope)):
+    if start >= end:
+        raise HTTPException(422, "Expected from < to")
+    async with request.app.state.engine.connect() as conn:
+        return await build_migration_corridor(conn, species_id, start, end, scope)
