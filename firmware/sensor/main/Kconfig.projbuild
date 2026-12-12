@@ -1,0 +1,45 @@
+menu "AI-bird sensor"
+
+    config SENSOR_DEVICE_ID
+        string "device_id в телеметрии"
+        default "gs-00"
+        help
+            1..31 символ [A-Za-z0-9_.-]. Переопределяется ключом device_id в /sdcard/sensor.cfg.
+
+    choice SENSOR_HOP
+        prompt "Шаг окна NN1"
+        default SENSOR_HOP_1000
+        help
+            Три режима из config/window_config.yaml. Переопределяется ключом hop_ms в /sdcard/sensor.cfg.
+
+        config SENSOR_HOP_1000
+            bool "1.0 с, базовый"
+        config SENSOR_HOP_2000
+            bool "2.0 с, adaptive (низкий заряд)"
+        config SENSOR_HOP_500
+            bool "0.5 с, высокая чувствительность"
+    endchoice
+
+    config SENSOR_HOP_MS
+        int
+        default 1000 if SENSOR_HOP_1000
+        default 2000 if SENSOR_HOP_2000
+        default 500 if SENSOR_HOP_500
+
+    config SENSOR_THRESHOLD_PERMILLE
+        int "Порог вероятности птицы, тысячные"
+        range 1 999
+        default 500
+        help
+            500 = 0.5, порог по умолчанию из ml/models/nn1_int8/MODEL_CARD.md.
+            Переопределяется ключом threshold в /sdcard/sensor.cfg.
+
+    config SENSOR_GOLDEN_SELFTEST
+        bool "Прогнать 20 golden vectors NN1 при старте"
+        default n
+        help
+            Вшивает ml/models/nn1_int8/golden_vectors/*_input_int8.npy и *_output_int8.npy
+            (около 560 КБ flash), при старте сравнивает выход ESP-DL с ожидаемым
+            и пишет golden.csv в каталог сессии.
+
+endmenu
