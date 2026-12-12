@@ -21,6 +21,7 @@ from auth_service.tokens import KeyFileError, TokenService
 from . import logs
 from .api import router
 from .config import Settings
+from .unknown_api import router as unknown_router
 from .tracking_api import router as tracking_router
 from .wav_ingest import WavServices, router as wav_router
 
@@ -65,6 +66,7 @@ def create_app(
         )
     app.state.wav_services = WavServices() if os.environ.get('WAV_S3_BUCKET') else None
     app.include_router(router)
+    app.include_router(unknown_router)
     app.include_router(wav_router)
     app.include_router(tracking_router)
 

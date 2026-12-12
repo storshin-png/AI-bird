@@ -177,3 +177,30 @@ GET /api/v1/tracks возвращает GeoJSON FeatureCollection уровней
 фильтрует по device_id и поддерживает limit от 1 до 500. Нужен JWT с правом
 tracks:read. B2B-клиент видит только геометрию своего клиента.
 Геометрия строится для новых MQTT-событий. Старые записи не пересчитываются.
+
+## NN2/NN3 и очередь Unknown
+
+Веса NN2 и NN3 и их inference-код предоставляет Lead ML. NN1 INT8 из ml/models
+предназначен для детекции на датчике и не является видовым классификатором.
+
+Для подключения доверенного адаптера задайте в окружении worker
+`AIBIRD_CLASSIFIER=module:function`. Функция принимает bytes полного WAV и
+возвращает словарь с полями `species_id` (UUID из БД или null),
+`confidence` (0…1 либо null для Unknown), `open_set` (bool).
+Внутри адаптера ML реализует NN2, fallback при ухудшении SNR и NN3/Open-Set.
+При отсутствии настройки действует прежняя заглушка без вымышленных меток.
+Неверный результат адаптера оставляет событие с pipeline_error.
+Open-Set записывает событие в unknown_queue один раз.
+
+Для орнитолога доступны JWT-защищённые запросы:
+- GET /api/v1/unknown-queue?status=pending&limit=100&offset=0
+- GET /api/v1/unknown-queue/{id}/wav — временная ссылка на аудио
+- POST /api/v1/unknown-queue/{id}/verify с JSON
+  {"decision":"verified","species_id":"<UUID вида>","comment":"..."}
+  или {"decision":"rejected","comment":"..."}
+
+Подтверждение записывает вид, снимает open_set_flag и очищает оценку модели,
+поскольку решение принял человек. Отказ сохраняет неизвестный статус события.
+Повтор окончательной проверки возвращает 409. Доступ через права
+unknown_queue:read и unknown_queue:verify (по умолчанию super_admin и
+lead_ornithologist). Адаптер и веса NN2/NN3 в этом пакете не поставляются.
