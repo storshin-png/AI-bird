@@ -2,7 +2,7 @@
 
 from sqlalchemy import text
 
-MIN_CONFIDENCE = 0.5
+from .direction_qa import MIN_CONFIDENCE
 RAY_METERS = 3000
 
 BUILD_RAY = text("""
