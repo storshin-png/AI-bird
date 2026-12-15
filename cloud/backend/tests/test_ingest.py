@@ -45,6 +45,7 @@ def test_heartbeat_updates_firmware(engine, db):
 def test_event_with_bearing_and_dedup(engine, db):
     cid = db.client()
     dev = db.device("ev", client_id=cid)
+    db.exec("UPDATE devices SET orientation_deg=90 WHERE device_id=:d", d=dev)
     svc = IngestService(engine)
     eid = str(uuid.uuid4())
     event = dict(event_id=eid, timestamp_utc=ts(), bird_flag=True, bird_probability=0.91, snr_db=14.2,
