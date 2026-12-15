@@ -33,6 +33,18 @@ async def tracks_geojson(
                     FROM track_events te JOIN bearings b USING (event_id, timestamp_utc)
                     WHERE te.track_id = t.id AND b.device_id = t.device_id)
             FROM tracks t WHERE t.level = 'L1'
+            UNION ALL
+            SELECT t.id, t.device_id, t.client_id, t.start_time, t.level,
+                   t.mean_bearing, t.bearing_change, ST_Intersection(a.geom, b.geom)
+            FROM tracks t
+            JOIN species s ON s.id = t.species_id AND NOT s.red_book_flag
+            JOIN track_events ta ON ta.track_id = t.id
+            JOIN track_events tb ON tb.track_id = t.id AND ta.event_id < tb.event_id
+            JOIN bearings a ON a.event_id = ta.event_id AND a.timestamp_utc = ta.timestamp_utc
+            JOIN bearings b ON b.event_id = tb.event_id AND b.timestamp_utc = tb.timestamp_utc
+            WHERE t.level = 'L2' AND a.geom IS NOT NULL AND b.geom IS NOT NULL
+              AND ST_GeometryType(ST_Intersection(a.geom, b.geom)) = 'ST_Point'
+              AND NOT ST_IsEmpty(ST_Intersection(a.geom, b.geom))
         )
         SELECT id, device_id, ts, level, bearing, bearing_change, ST_AsGeoJSON(geom) AS geometry
         FROM features WHERE geom IS NOT NULL AND {filters}
