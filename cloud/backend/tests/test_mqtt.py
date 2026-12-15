@@ -106,12 +106,26 @@ def test_end_to_end(db):
     assert db.scalar("SELECT count(*) FROM bearings WHERE event_id = :e", e=eid) == 1
 
 
-@needs_mqtt
-def test_reconnects_until_stopped(engine, capsys):
+def test_reconnects_until_stopped(engine, capsys, monkeypatch):
     from backend import logs
+    from backend import mqtt as mqtt_module
 
     logs.configure()
-    settings = replace(Settings(), mqtt_host="127.0.0.1", mqtt_port=1)  # здесь брокера нет
+
+    class RefusedClient:
+        """Детерминированный отказ подключения без зависимости от TCP-стека ОС."""
+
+        def __init__(self, **kwargs):
+            self.kwargs = kwargs
+
+        async def __aenter__(self):
+            raise mqtt_module.aiomqtt.MqttError("connection refused")
+
+        async def __aexit__(self, *exc):
+            return None
+
+    monkeypatch.setattr(mqtt_module.aiomqtt, "Client", RefusedClient)
+    settings = replace(Settings(), mqtt_host="127.0.0.1", mqtt_port=1)
     ingest = IngestService(engine)
 
     async def go():
