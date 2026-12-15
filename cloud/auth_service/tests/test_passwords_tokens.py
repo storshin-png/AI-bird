@@ -1,3 +1,4 @@
+import os
 from uuid import uuid4
 
 import jwt
@@ -194,7 +195,11 @@ def test_key_files(tmp_path, settings):
     from dataclasses import replace
 
     priv, pub = write_key_pair(tmp_path / "keys", bits=2048)
-    assert oct(priv.stat().st_mode & 0o777) == "0o600"
+    # Windows не отображает NTFS ACL в POSIX-битах: st_mode там остаётся 0o666,
+    # даже если chmod вызван. Проверка 0600 применима только к POSIX-файловым
+    # системам; на Windows ниже проверяется фактическая работоспособность пары.
+    if os.name == "posix":
+        assert oct(priv.stat().st_mode & 0o777) == "0o600"
     svc = TokenService.from_settings(replace(settings, private_key_file=priv, public_key_file=pub))
     assert svc.decode_refresh(svc.issue_refresh(uuid4()).token)
     with pytest.raises(FileExistsError):
