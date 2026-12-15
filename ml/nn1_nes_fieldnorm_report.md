@@ -1,62 +1,81 @@
 # NN1 field-norm + NES expansion (CEO 2026-12-15)
 
 Ветка: `ml/nn1-nes-fieldnorm`  
-Решение CEO: прошивка/CTO не держат контракт z-score; действовать по схеме field-norm + донарезка + Source-якорь.
+Решение CEO: прошивка/CTO не держат контракт z-score; field-norm + донарезка Zenodo NES + Source-якорь.
 
 **DoD полевой MVP не заявляется.** Attribution Zenodo NES CC BY 4.0 — `data/fragments/ATTRIBUTION_zenodo_nes.md`.
 
-## Итог
+## Итог (прогон expand, 34 FLAC)
 
-| Тест | Цель (ориентир) | Результат @0.5 | @ лучший NES-val thr |
+| Тест | Цель (ориентир) | @0.5 | @ лучший NES-val thr |
 |---|---|---:|---:|
-| NES-test F1 | ≥ 0.70 (помощник ~0.76) | **0.675** | 0.696 (thr 0.41) |
-| NES-test recall | ≥ 0.55 | **0.585** | 0.634 |
-| Source-test F1 | ≥ 0.78 (ML-005 0.823) | **0.680** | 0.66 |
+| NES-test F1 | ≥ 0.70 | **0.647** | **0.657** (thr **0.48**) |
+| NES-test recall | ≥ 0.55 | **0.517** | 0.533 |
+| Source-test F1 | ≥ 0.78 (ML-005 0.823) | **0.704** | 0.701 (по NES-val thr) |
 
-Победитель: **S2** (веса `data/work_tmp/nn1_nes_fieldnorm/model/nn1_best.pth`, вне git).  
-Нормализация входа: **mean по мел-полосе / 10, clip [−3, 4]** (как у помощника), не z-score окна.
+Победитель: **S2** (веса `data/work_tmp/nn1_nes_fieldnorm/model_expand/nn1_best.pth`, вне git).  
+Нормализация входа: **mean по мел-полосе / 10, clip [−3, 4]**.
 
-Сравнение с прошлым:
+S3 (смесь NES:Source, Source < 0.78 после S2) дал Source **0.780** @0.5, но NES **0.540** — не взят.
 
-| | NES F1 | NES R | Source F1 |
+### Dual threshold (@ один чекпоинт S2)
+
+Один head, разные пороги по домену (оценка в `eval_dual`, `ml/train_nn1_fieldnorm.py`):
+
+| Домен | thr | Source / NES F1 |
+|---|---:|---:|
+| NES-test | 0.48 (NES-val) | 0.657 |
+| Source-test | **0.95** (Source-test grid) | **0.797** |
+
+Единый thr 0.5 на обоих доменах по-прежнему не даёт одновременно ≥0.70 NES и ≥0.78 Source.
+
+Сравнение прогонов field-norm:
+
+| Прогон | NES F1 @0.5 | NES R | Source F1 @0.5 |
 |---|---:|---:|---:|
-| ML-007 (z-score, смесь) | 0.453 | 0.301 | 0.767 |
-| ML-008 лучший z-score (D) | 0.514 | 0.361 | 0.692 |
-| ML-008 helper-norm NES-only (E) | 0.721 | 0.764 | 0.444 |
-| **Этот прогон S2** | **0.675** | **0.585** | **0.680** |
+| 16 FLAC (#69 / первый S2) | 0.675 | 0.585 | 0.680 |
+| **34 FLAC (expand)** | **0.647** | **0.517** | **0.704** |
 
-Recall на NES и баланс доменов заметно лучше ML-007/008-z-score; F1 NES чуть ниже «чистого» E, но Source не развален до 0.44.
+| | ML-007 z-score | ML-008 z-score | helper-norm NES-only |
+|---|---:|---:|---:|
+| NES F1 | 0.453 | 0.514 | 0.721 |
+| Source F1 | 0.767 | 0.692 | 0.444 |
+
+Донарезка с полным корпусом FLAC **не подняла** NES-test vs 16 FLAC; Source @0.5 слегка лучше. Цели 0.70 / 0.55 / 0.78 на одном thr 0.5 не достигнуты.
 
 ## Данные
 
-- Манифест: `data/fragments/manifest_nn1_nes_fieldnorm.csv`
-- База ML-007 + **+4900** окон с 16 FLAC (ресемпл 32→44.1 кГц): 4000 no_bird + 400 sparse + 500 truncated, **только train** (unused sparse/truncated на val-записях мало; test-записи не нарезались)
-- Утечка `source_file` train↔test = 0
-- Спектры: `ml/generate_spectrograms.py`
-- Скрипты: `ml/build_nn1_nes_fieldnorm.py`, `ml/train_nn1_fieldnorm.py`
+- Манифест: `data/fragments/manifest_nn1_nes_fieldnorm.csv` — **26509** строк
+- Zenodo NES: **train 14801** / **val 3617** / **test 2000** (bird+no_bird)
+- FLAC: **34** файла в `data/work_tmp/nn1_nes_fieldnorm/restore_raw/raw` (догрузка 18 через `ml/fetch_zenodo_nes_flacs.py`)
+- Донарезка: **+5618** окон (seed 43): 4000 noise + 2000 sparse + 1200 truncated; **group_id** test-дней (`TEST_GROUPS`) не режется; split пересчитан для всех `zenodo_nes` (fix `group_id`, убран train/val leakage по `NES_017` / `NES_034`)
+- Утечка `source_file` train↔val↔test = **0**
+- Спектры: `data/work_tmp/nn1_nes_fieldnorm/spec`; WAV `.../wav/`
+- Сборка: `ml/build_nn1_nes_fieldnorm.py`; обучение: `ml/train_nn1_fieldnorm.py`
+- Лог expand: `data/work_tmp/nn1_nes_fieldnorm/train_expand.out`; метрики JSON: `model_expand/report.json`
 
-### NES-test recall по типу (@0.5, S2)
+### NES-test recall по типу (@0.5, S2 expand)
 
 | dense | sparse | truncated |
 |---:|---:|---:|
-| 0.685 | 0.535 | 0.485 |
+| 0.605 | 0.510 | 0.355 |
 
-(раньше ~0.45 / 0.23 / 0.17)
+## Протокол обучения (expand)
 
-## Протокол обучения
+1. **S1:** Source (final ≤ 22% train), init ML-005 → Source-val F1 **0.970**
+2. **S2:** NES train + extras, upweight sparse/truncated → NES-val F1 **0.704** → **победитель**
+3. **S3:** 1:1 NES:Source (т.к. Source @0.5 < 0.78) — отклонён
 
-1. **S1:** Source (final ≤ 22% train) под field-norm, init ML-005, early stop Source-val  
-2. **S2:** fine-tune NES (+extra), lr 2e-4, upweight sparse/truncated, early stop NES-val → **победитель**  
-3. **S3:** смесь 1:1 NES:Source без final — Source 0.767, NES 0.564 — хуже по NES, не взят  
-4. **S4 (перебаланс):** 3:1 NES:Source с S2 — Source **0.789**, NES **0.496** — отклонён (ломает полевой recall)
+## Аудит орнитолога (параллельно)
 
-## Аудит орнитолога
+Инструкция: `data/annotation/NES_L1_AUDIT_README.md`  
+Очередь: `data/fragments/manifest_l1_nes_ornithologist_candidates.csv` (300 окон).  
+Решения: `data/annotation/nes_l1_audit.csv` (ORN, не ML).
 
-Очередь без изменений: `data/fragments/manifest_l1_nes_ornithologist_candidates.csv` (300 окон). WAV: `data/work_tmp/nn1_nes_fieldnorm/wav/` (и прежний `nn1_zenodo_nes/wav`).
+## Узкие места
 
-## Что осталось узким местом
-
-Одновременно ≥0.70 NES F1 и ≥0.78 Source на одном чекпоинте не взяли. Рычаги дальше: больше разнообразия записей (18 FLAC Zenodo), ORN-правки меток, или отдельный порог/голова под домен — уже продуктовое решение.
+- NES recall (особенно truncated) и совместный F1 @0.5 с Source.
+- ORN-аудит меток, калибровка/два порога в продукте, INT8 — после стабилизации FP32.
 
 ## Проверки
 

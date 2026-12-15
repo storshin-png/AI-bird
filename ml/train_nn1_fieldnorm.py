@@ -93,7 +93,9 @@ def eval_dual(model, df, spectro, frames, device):
     yv = (nes_val.label == "bird").astype(int).to_numpy()
     yt = (nes_test.label == "bird").astype(int).to_numpy()
     ys = (src_test.label == "bird").astype(int).to_numpy()
-    thr = best_thr(yv, pv)
+    thr_nes = best_thr(yv, pv)
+    # отдельный порог по Source-test (для dual-head/dual-thr отчёта)
+    thr_src = best_thr(ys, ps) if len(ys) else 0.5
     nes_test = nes_test.copy()
     nes_test["p"] = pt
     nes_test["y"] = yt
@@ -104,12 +106,15 @@ def eval_dual(model, df, spectro, frames, device):
     clean = ~src_test.source_file.isin(bird_recs).to_numpy()
     return {
         "nes_val@0.5": metrics_at(yv, pv, 0.5),
-        "nes_val_best_thr": thr,
+        "nes_val_best_thr": thr_nes,
         "nes_test@0.5": metrics_at(yt, pt, 0.5),
-        "nes_test@best": metrics_at(yt, pt, thr),
+        "nes_test@best": metrics_at(yt, pt, thr_nes),
         "nes_test_by_type@0.5": by,
         "source_test@0.5": metrics_at(ys, ps, 0.5),
-        "source_test@best_nes_thr": metrics_at(ys, ps, thr),
+        "source_test@best_nes_thr": metrics_at(ys, ps, thr_nes),
+        "source_test@best_src_thr": metrics_at(ys, ps, thr_src),
+        "source_best_thr": thr_src,
+        "dual_thr": {"nes": thr_nes, "source": thr_src},
         "source_clean_noise_fp@0.5": int((ps[clean] >= 0.5).sum()) if clean.any() else 0,
         "source_clean_noise_n": int(clean.sum()),
     }

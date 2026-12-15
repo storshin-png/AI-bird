@@ -35,7 +35,7 @@ TEST_GROUPS = {"S02_20191004", "S01_20191110"}
 def group_id(source_file: str) -> str:
     # NES_003_S01_20190914_053000 → S01_20190914
     parts = source_file.split("_")
-    return f"{parts[1]}_{parts[2]}"
+    return f"{parts[2]}_{parts[3]}"
 
 
 def split_of(source_file: str) -> str:
@@ -107,9 +107,9 @@ def main() -> None:
                         default=REPO / "data/work_tmp/nn1_zenodo_nes/wav")
     parser.add_argument("--output", type=Path,
                         default=REPO / "data/fragments/manifest_nn1_nes_fieldnorm.csv")
-    parser.add_argument("--extra-noise", type=int, default=3500)
-    parser.add_argument("--extra-sparse", type=int, default=1500)
-    parser.add_argument("--extra-truncated", type=int, default=1000)
+    parser.add_argument("--extra-noise", type=int, default=5000)
+    parser.add_argument("--extra-sparse", type=int, default=2500)
+    parser.add_argument("--extra-truncated", type=int, default=1500)
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
 
@@ -119,9 +119,17 @@ def main() -> None:
     taken = {(r.source_file, int(r.start_ms)) for r in base.itertuples()}
 
     flacs = {p.stem: p for p in args.raw_dir.glob("*.flac")}
-    # only the 16 we have; exclude test stems from expansion
-    expand_stems = {s for s in flacs if s not in NES_TEST}
+    # любые FLAC в raw; окна с group_id ∈ TEST_GROUPS не режем (holdout дни)
+    expand_stems = {s for s in flacs if split_of(s) != "test"}
     events = load_events(args.annotations, set(flacs))
+    print(
+        "flac",
+        len(flacs),
+        "expand",
+        len(expand_stems),
+        "skipped_test_group",
+        sorted(s for s in flacs if s not in expand_stems),
+    )
 
     pool = {"noise": [], "sparse": [], "truncated": [], "dense": []}
     for stem, ev in events.items():
@@ -212,10 +220,15 @@ def main() -> None:
     extra = extra[list(base.columns)]
     out = pd.concat([base, extra], ignore_index=True)
 
-    # leakage check
+    # починить split у NES-окон (в т.ч. прошлые extras с битым group_id)
+    nes_mask = out["origin"].astype(str) == "zenodo_nes"
+    out.loc[nes_mask, "split"] = out.loc[nes_mask, "source_file"].astype(str).map(split_of)
+
+    # leakage check: train/val/test не делят source_file
     by = {s: set(out.loc[out.split == s, "source_file"].astype(str)) for s in ("train", "val", "test")}
-    if by["train"] & by["test"] or by["val"] & by["test"]:
-        raise SystemExit(f"leakage {by}")
+    leak = (by["train"] & by["test"]) | (by["val"] & by["test"]) | (by["train"] & by["val"])
+    if leak:
+        raise SystemExit(f"leakage stems={sorted(leak)} by={ {k: sorted(v) for k, v in by.items()} }")
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     out.to_csv(args.output, index=False)
