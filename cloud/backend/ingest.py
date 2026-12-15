@@ -18,6 +18,7 @@ from enum import StrEnum
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
+from .direction_qa import assess_bearing
 from .logs import get_logger
 from .tracking import update_tracking
 from .payloads import EventPayload, HeartbeatPayload, Kind, Rejected, TelemetryPayload, parse_payload, parse_topic
@@ -114,7 +115,7 @@ class IngestService:
             async with self._engine.begin() as conn:
                 device = (
                     await conn.execute(
-                        text("SELECT client_id, status, firmware_version FROM devices WHERE device_id = :d"),
+                        text("SELECT client_id, status, firmware_version, orientation_deg FROM devices WHERE device_id = :d"),
                         {"d": parsed.device_id},
                     )
                 ).first()
@@ -124,7 +125,7 @@ class IngestService:
                     raise Rejected("device_retired", parsed.device_id)
                 if parsed.kind is Kind.EVENT:
                     await lock_event(conn, payload.event_id)
-                    stored = await self._event(conn, parsed.device_id, device.client_id, payload)
+                    stored = await self._event(conn, parsed.device_id, device.client_id, payload, device.orientation_deg)
                 else:
                     stored = await self._telemetry(conn, parsed.device_id, payload)
                     if isinstance(payload, HeartbeatPayload) and payload.firmware_version and (
@@ -166,7 +167,7 @@ class IngestService:
         ).first()
         return row is not None
 
-    async def _event(self, conn, device_id: str, client_id, p: EventPayload) -> bool:
+    async def _event(self, conn, device_id: str, client_id, p: EventPayload, orientation_deg) -> bool:
         params = {
             "event_id": p.event_id,
             "ts": p.timestamp_utc,
@@ -190,6 +191,13 @@ class IngestService:
         if row is None:
             return False
         if p.has_bearing:
+            quality, reason = assess_bearing(
+                p.azimuth_device_deg, p.azimuth_geo_deg, orientation_deg,
+                p.azimuth_confidence, p.bearing_quality,
+            )
+            if reason != "orientation_consistent":
+                log.info("direction_qa", event_id=str(p.event_id), device_id=device_id,
+                         bearing_quality=quality, reason=reason)
             await conn.execute(
                 _INSERT_BEARING,
                 {
@@ -198,7 +206,7 @@ class IngestService:
                     "azimuth_geo_deg": p.azimuth_geo_deg,
                     "sector": p.sector,
                     "azimuth_confidence": p.azimuth_confidence,
-                    "bearing_quality": p.bearing_quality,
+                    "bearing_quality": quality,
                 },
             )
             await update_tracking(conn, params, client_id, p.track_id)
