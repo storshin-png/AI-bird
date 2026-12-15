@@ -40,12 +40,17 @@ def validate_wav(data: bytes) -> None:
 class WavServices:
     def __init__(self):
         self.bucket = os.environ["WAV_S3_BUCKET"]
-        self.storage = boto3.client(
-            "s3", endpoint_url=os.environ["WAV_S3_ENDPOINT"],
-            aws_access_key_id=os.environ["WAV_S3_ACCESS_KEY"],
-            aws_secret_access_key=os.environ["WAV_S3_SECRET_KEY"],
-            region_name="us-east-1",
-            config=Config(signature_version="s3v4", connect_timeout=3, read_timeout=5),
+        endpoint = os.environ["WAV_S3_ENDPOINT"]
+        public_endpoint = os.environ.get("WAV_S3_PUBLIC_ENDPOINT") or endpoint
+        options = {
+            "aws_access_key_id": os.environ["WAV_S3_ACCESS_KEY"],
+            "aws_secret_access_key": os.environ["WAV_S3_SECRET_KEY"],
+            "region_name": "us-east-1",
+            "config": Config(signature_version="s3v4", connect_timeout=3, read_timeout=5),
+        }
+        self.storage = boto3.client("s3", endpoint_url=endpoint, **options)
+        self.signer = self.storage if public_endpoint == endpoint else boto3.client(
+            "s3", endpoint_url=public_endpoint, **options,
         )
         self.queue = Celery(broker=os.environ["WAV_CELERY_BROKER_URL"])
         self.queue.conf.broker_connection_timeout = 3
@@ -60,7 +65,7 @@ class WavServices:
         )
 
     def download_url(self, key: str) -> str:
-        return self.storage.generate_presigned_url(
+        return self.signer.generate_presigned_url(
             "get_object", Params={"Bucket": self.bucket, "Key": key}, ExpiresIn=900,
         )
 
