@@ -11,6 +11,7 @@ from fastapi import HTTPException
 from sqlalchemy import create_engine, text
 from sqlalchemy.pool import NullPool
 
+from .classification import classify, save_classification
 from .config import Settings
 from .ingest import EVENT_LOCK
 from .logs import get_logger
@@ -55,7 +56,11 @@ def process_wav(self, event_id: str, wav_s3_key: str) -> None:
         try:
             response = services.storage.get_object(Bucket=services.bucket, Key=wav_s3_key)
             with response["Body"] as stream:
-                run_model_stub(stream.read(MAX_BYTES + 1), wav_s3_key)
+                data = stream.read(MAX_BYTES + 1)
+                run_model_stub(data, wav_s3_key)
+                result = classify(data)
+                if result is not None:
+                    save_classification(conn, event_id, event.timestamp_utc, result)
         except ClientError as exc:
             code = exc.response.get("Error", {}).get("Code")
             if code not in {"NoSuchKey", "NotFound", "404"} and self.request.retries < MAX_RETRIES:
@@ -65,7 +70,7 @@ def process_wav(self, event_id: str, wav_s3_key: str) -> None:
             if self.request.retries < MAX_RETRIES:
                 raise self.retry(exc=exc, countdown=2 ** self.request.retries)
             failure = type(exc).__name__
-        except (HTTPException, ValueError) as exc:
+        except (HTTPException, ValueError, ImportError, AttributeError, RuntimeError) as exc:
             failure = type(exc).__name__
 
         conn.execute(text(
