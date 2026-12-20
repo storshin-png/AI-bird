@@ -1,6 +1,6 @@
-# Модель и golden vectors берутся из ml/models/nn1_int8/ без копии в firmware/.
-get_filename_component(NN1_MODEL_DIR "${CMAKE_CURRENT_LIST_DIR}/../../../../ml/models/nn1_int8" ABSOLUTE)
-set(NN1_MODEL_FILE "${NN1_MODEL_DIR}/nn1.espdl")
+# Модель field-norm и golden vectors берутся из ml/models/nn1_fieldnorm/ без копии в firmware/.
+get_filename_component(NN1_MODEL_DIR "${CMAKE_CURRENT_LIST_DIR}/../../../../ml/models/nn1_fieldnorm" ABSOLUTE)
+set(NN1_MODEL_FILE "${NN1_MODEL_DIR}/nn1_fieldnorm.espdl")
 
 idf_component_register(
     SRCS "nn1.cpp"

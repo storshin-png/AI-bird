@@ -587,9 +587,11 @@ static void write_session_info(void)
         return;
     }
     fprintf(file,
-            "device_id=%s\nthreshold=%.3f\nhop_samples=%" PRIu32 "\nwindow_samples=%d\npre_roll_samples=%d\n"
-            "event_samples=%d\nmodel=nn1.espdl\nmodel_bytes=%u\nring_frames=%u\n",
-            g_cfg.device_id, (double)g_cfg.threshold, g_cfg.hop_samples, WINDOW_SAMPLES, PRE_ROLL_SAMPLES,
+            "device_id=%s\nthreshold=%.3f\nthreshold_mode=%s\nhop_samples=%" PRIu32 "\nwindow_samples=%d\n"
+            "pre_roll_samples=%d\nevent_samples=%d\nmodel=nn1_fieldnorm.espdl\ninput_norm=field-norm\n"
+            "model_bytes=%u\nring_frames=%u\n",
+            g_cfg.device_id, (double)g_cfg.threshold, sensor_cfg_mode_name(g_cfg.threshold_mode), g_cfg.hop_samples,
+            WINDOW_SAMPLES, PRE_ROLL_SAMPLES,
             EVENT_WAV_SAMPLES, (unsigned)nn1_model_bytes(), (unsigned)RING_FRAMES);
     fclose(file);
 }
@@ -625,8 +627,14 @@ void app_main(void)
     esp_fill_random(g_salt, sizeof g_salt);
     bootloader_random_disable();
 
-    if (sensor_cfg_defaults(&g_cfg, (float)CONFIG_SENSOR_THRESHOLD_PERMILLE / 1000.0f, CONFIG_SENSOR_HOP_MS,
-                            CONFIG_SENSOR_DEVICE_ID) != 0) {
+#if CONFIG_SENSOR_THRESHOLD_MODE_CUSTOM
+    const float menu_threshold = (float)CONFIG_SENSOR_THRESHOLD_PERMILLE / 1000.0f;
+#else
+    const float menu_threshold = NN1_DEFAULT_THRESHOLD;
+#endif
+
+    if (sensor_cfg_defaults(&g_cfg, (SensorThresholdMode)CONFIG_SENSOR_THRESHOLD_MODE_ID, menu_threshold,
+                            CONFIG_SENSOR_HOP_MS, CONFIG_SENSOR_DEVICE_ID) != 0) {
         halt("неверные настройки в menuconfig");
     }
     while (mount_sd() != 0) {
@@ -636,8 +644,8 @@ void app_main(void)
     if (session_open() != 0) {
         halt("нет каталога сессии");
     }
-    ESP_LOGI(TAG, "датчик %s: окно %d, шаг %" PRIu32 ", порог %.3f, сессия %s", g_cfg.device_id, WINDOW_SAMPLES,
-             g_cfg.hop_samples, (double)g_cfg.threshold, g_dir);
+    ESP_LOGI(TAG, "датчик %s: окно %d, шаг %" PRIu32 ", порог %.3f (%s), сессия %s", g_cfg.device_id, WINDOW_SAMPLES,
+             g_cfg.hop_samples, (double)g_cfg.threshold, sensor_cfg_mode_name(g_cfg.threshold_mode), g_dir);
 
     if (nn1_init() != 0) {
         halt("NN1 не загружена");

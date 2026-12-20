@@ -10,8 +10,8 @@ extern "C" {
 #endif
 
 /*
- * NN1 INT8 через ESP-DL. Модель ml/models/nn1_int8/nn1.espdl вшита во flash
- * приложения (rodata). Вход и выход — nn1_prep.h.
+ * NN1 INT8 через ESP-DL. Модель ml/models/nn1_fieldnorm/nn1_fieldnorm.espdl вшита во flash
+ * приложения (rodata). Вход после field-norm и выход — nn1_prep.h.
  */
 
 /* Загрузить модель и сверить вход/выход с MODEL_CARD.md. 0 — успех. */

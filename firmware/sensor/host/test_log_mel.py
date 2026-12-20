@@ -51,10 +51,9 @@ def write_wav(path: Path, pcm: np.ndarray) -> None:
 
 
 def reference_int8(logmel: np.ndarray) -> np.ndarray:
+    """Field-norm по ml/models/nn1_fieldnorm/MODEL_CARD.md, шаг 6, затем квантование."""
     raw = logmel.astype(np.float32)
-    std = raw.std()
-    norm = (raw - raw.mean()) / std if std > 1e-8 else raw - raw.mean()
-    norm = norm.astype(np.float32)
+    norm = np.clip((raw - raw.mean(axis=-1, keepdims=True)) / 10.0, -3, 4).astype(np.float32)
     return np.clip(np.floor(norm / 0.03125 + 0.5), -128, 127).astype(np.int8)
 
 

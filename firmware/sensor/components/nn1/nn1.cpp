@@ -11,8 +11,8 @@
 
 static const char *TAG = "nn1";
 
-extern const uint8_t nn1_model_start[] asm("_binary_nn1_espdl_start");
-extern const uint8_t nn1_model_end[] asm("_binary_nn1_espdl_end");
+extern const uint8_t nn1_model_start[] asm("_binary_nn1_fieldnorm_espdl_start");
+extern const uint8_t nn1_model_end[] asm("_binary_nn1_fieldnorm_espdl_end");
 
 static dl::Model *s_model;
 static dl::TensorBase *s_in;
