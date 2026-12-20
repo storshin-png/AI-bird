@@ -1,0 +1,21 @@
+id,fragment_id,source_file,origin,label,kind,fragment_type,logit_no_bird_int8,logit_bird_int8,p_bird_int8,decision_int8@0.5
+00,NES_016_S01_20191110_170000_002686000ms.wav,NES_016_S01_20191110_170000,zenodo_nes,bird,nes_bird,truncated,39,-48,0.0619,no_bird
+01,NES_030_S02_20191004_160000_001234000ms.wav,NES_030_S02_20191004_160000,zenodo_nes,bird,nes_bird,truncated,-46,29,0.9124,bird
+02,NES_030_S02_20191004_160000_002288000ms.wav,NES_030_S02_20191004_160000,zenodo_nes,bird,nes_bird,dense,-105,73,0.9962,bird
+03,NES_029_S02_20191004_063001_000420000ms.wav,NES_029_S02_20191004_063001,zenodo_nes,bird,nes_bird,sparse,-13,-5,0.5622,bird
+04,NES_029_S02_20191004_063001_003460000ms.wav,NES_029_S02_20191004_063001,zenodo_nes,bird,nes_bird,sparse,3,-13,0.3775,no_bird
+05,NES_016_S01_20191110_170000_002362000ms.wav,NES_016_S01_20191110_170000,zenodo_nes,no_bird,nes_no_bird,,15,-24,0.2282,no_bird
+06,NES_016_S01_20191110_170000_003096000ms.wav,NES_016_S01_20191110_170000,zenodo_nes,no_bird,nes_no_bird,,6,-15,0.3416,no_bird
+07,NES_029_S02_20191004_063001_003098000ms.wav,NES_029_S02_20191004_063001,zenodo_nes,no_bird,nes_no_bird,,16,-26,0.2121,no_bird
+08,NES_029_S02_20191004_063001_002536000ms.wav,NES_029_S02_20191004_063001,zenodo_nes,no_bird,nes_no_bird,,15,-25,0.2227,no_bird
+09,NES_016_S01_20191110_170000_000828000ms.wav,NES_016_S01_20191110_170000,zenodo_nes,no_bird,nes_no_bird,,39,-47,0.0637,no_bird
+10,Moskovka__0010000ms.wav,Moskovka,rec72,bird,source_bird,,-128,86,0.9988,bird
+11,Zjablik__0002000ms.wav,Zjablik,rec72,bird,source_bird,dense,-46,-8,0.7663,bird
+12,dolphins_underwater_song_clicks_noise_caribbean_mexico__0004000ms.wav,dolphins_underwater_song_clicks_noise_caribbean_mexico,rec72,bird,source_bird,sparse,-3,-20,0.3702,no_bird
+13,robin-bird-song__0046000ms.wav,robin-bird-song,rec72,bird,source_bird,sparse,-94,50,0.989,bird
+14,dolphins_underwater_song_clicks_noise_caribbean_mexico__0028000ms.wav,dolphins_underwater_song_clicks_noise_caribbean_mexico,rec72,no_bird,source_no_bird_in_bird_record,,92,-113,0.0016,no_bird
+15,Zjablik__0032000ms.wav,Zjablik,rec72,no_bird,source_no_bird_in_bird_record,,-13,0,0.6002,bird
+16,Bormotushka__0018000ms.wav,Bormotushka,rec72,no_bird,source_no_bird_in_bird_record,,-64,33,0.954,bird
+17,forest-stream__0005000ms.wav,forest-stream,sample_hn,no_bird,source_noise,hn_stream,61,-78,0.0128,no_bird
+18,chelovek-nervnichaet-ego-serdce-bystro-betsya(zvukovmir.com)__0012000ms.wav,chelovek-nervnichaet-ego-serdce-bystro-betsya(zvukovmir.com),rec72,no_bird,source_noise,,25,-45,0.1009,no_bird
+19,Мотоцикл проезжает мимо по дороге__0010000ms.wav,Мотоцикл проезжает мимо по дороге,sample_hn,no_bird,source_noise,hn_motorcycle,52,-62,0.0276,no_bird
