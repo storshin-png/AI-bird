@@ -31,19 +31,40 @@ BIRD = {4: (-40, 40), 5: (-60, 60), 6: (-30, 30), 10: (-20, 20), 13: (-50, 50), 
 
 
 def p_of(q: tuple[int, int]) -> float:
-    return 1 / (1 + math.exp(-(q[1] - q[0]) * 0.0625))
+    return 1 / (1 + math.exp(-(q[1] - q[0]) * 0.03125))
 
 
-def expected_events(threshold: float) -> list[dict]:
-    second = {"start": 11 * RATE, "trigger": 12 * RATE, "first": 13, "last": 13, "bird_windows": 1,
-              "p": p_of(BIRD[13])}
-    if threshold < p_of(BIRD[20]):
-        second.update(last=20, bird_windows=2)
-    return [
-        {"start": 1 * RATE, "trigger": 3 * RATE, "first": 4, "last": 10, "bird_windows": 4, "p": p_of(BIRD[5])},
-        second,
-        {"start": 27 * RATE, "trigger": 29 * RATE, "first": 30, "last": 30, "bird_windows": 1, "p": p_of(BIRD[30])},
-    ]
+def is_bird(q: tuple[int, int], threshold: float) -> bool:
+    return (q[1] - q[0]) * 0.03125 > math.log(threshold / (1 - threshold))
+
+
+def expected_events(threshold: float, windows: int) -> list[dict]:
+    """Склейка как в event_merge.c: событие 10 с от начала первого окна «птица» минус pre-roll 2 с."""
+    pre_roll = 2 * RATE
+    events: list[dict] = []
+    cur = None
+    last_end = 0
+    for k in range(1, windows + 1):
+        start = (k - 1) * RATE
+        if cur is not None and start >= cur["start"] + EVENT:
+            events.append(cur)
+            last_end = cur["start"] + EVENT
+            cur = None
+        q = BIRD.get(k, (30, -30))
+        if not is_bird(q, threshold):
+            continue
+        if cur is not None:
+            cur["last"] = k
+            cur["bird_windows"] += 1
+            cur["p"] = max(cur["p"], p_of(q))
+            continue
+        ev_start = max(start - pre_roll, 0)
+        if ev_start < last_end:
+            ev_start = last_end
+        cur = {"start": ev_start, "trigger": start, "first": k, "last": k, "bird_windows": 1, "p": p_of(q)}
+    if cur is not None:
+        events.append(cur)
+    return events
 
 
 def run(exe: Path, tmp: Path, pcm: np.ndarray, threshold: float) -> list[str]:
@@ -56,7 +77,7 @@ def run(exe: Path, tmp: Path, pcm: np.ndarray, threshold: float) -> list[str]:
     subprocess.run([str(exe), "pipeline", str(tmp / "in.raw"), str(qfile), str(RATE), str(threshold), str(out_dir)],
                    check=True, capture_output=True)
 
-    want = expected_events(threshold)
+    want = expected_events(threshold, windows)
     events = [json.loads(line) for line in (out_dir / "events.jsonl").read_text().splitlines()]
     if len(events) != len(want):
         return [f"t={threshold}: событий {len(events)}, ожидалось {len(want)}"]
@@ -100,7 +121,7 @@ def run(exe: Path, tmp: Path, pcm: np.ndarray, threshold: float) -> list[str]:
     if rows and not need <= set(rows[0]):
         errors.append(f"windows.csv без колонок {need - set(rows[0])}")
     birds = [int(r["window"]) for r in rows if r["bird"] == "1"]
-    want_birds = [k for k, q in BIRD.items() if (q[1] - q[0]) * 0.0625 > math.log(threshold / (1 - threshold))]
+    want_birds = [k for k, q in BIRD.items() if is_bird(q, threshold)]
     if birds != sorted(want_birds):
         errors.append(f"t={threshold}: окна «птица» {birds}, ожидалось {sorted(want_birds)}")
     if not errors:
@@ -118,20 +139,32 @@ def main() -> int:
         exe, compiler = host_build.build(tmp_path)
         print(f"собрано: {compiler}")
         (tmp_path / "in.raw").write_bytes(pcm.tobytes())
-        errors = run(exe, tmp_path, pcm, 0.5) + run(exe, tmp_path, pcm, 0.64)
+        errors = (run(exe, tmp_path, pcm, 0.5) + run(exe, tmp_path, pcm, 0.64)
+                  + run(exe, tmp_path, pcm, 0.41) + run(exe, tmp_path, pcm, 0.88))
 
         cfg = tmp_path / "s.cfg"
         cases = [
-            ("threshold=0.64\nhop_ms=2000\ndevice_id=gs-07\n", "applied=3 threshold=0.640 hop_samples=88200 device_id=gs-07"),
-            ("# пусто\n\n", "applied=0 threshold=0.500 hop_samples=44100 device_id=gs-00"),
+            ("threshold=0.64\nhop_ms=2000\ndevice_id=gs-07\n",
+             "applied=3 threshold=0.640 hop_samples=88200 device_id=gs-07 threshold_mode=custom"),
+            ("# пусто\n\n", "applied=0 threshold=0.500 hop_samples=44100 device_id=gs-00 threshold_mode=default"),
             ("hop_ms=750\n", "applied=-1 threshold=0.500 hop_samples=44100"),
             ("threshold=1.5\n", "applied=-1 threshold=0.500"),
             ("colour=red\n", "applied=-1"),
+            ("threshold_mode=field\n", "applied=1 threshold=0.410 hop_samples=44100 device_id=gs-00 threshold_mode=field"),
+            ("threshold_mode=clip\n", "applied=1 threshold=0.880 hop_samples=44100 device_id=gs-00 threshold_mode=clip"),
+            ("threshold_mode=default\n",
+             "applied=1 threshold=0.500 hop_samples=44100 device_id=gs-00 threshold_mode=default"),
+            ("threshold=0.39\n", "applied=1 threshold=0.390 hop_samples=44100 device_id=gs-00 threshold_mode=custom"),
+            ("threshold_mode=field\nthreshold=0.85\n",
+             "applied=2 threshold=0.850 hop_samples=44100 device_id=gs-00 threshold_mode=custom"),
+            ("threshold=0.85\nthreshold_mode=field\n",
+             "applied=2 threshold=0.410 hop_samples=44100 device_id=gs-00 threshold_mode=field"),
+            ("threshold_mode=source\n", "applied=-1 threshold=0.500 hop_samples=44100 device_id=gs-00 threshold_mode=default"),
         ]
         for text, want in cases:
             cfg.write_text(text, encoding="utf-8")
             got = subprocess.run([str(exe), "cfg", str(cfg)], check=True, capture_output=True).stdout.decode("utf-8", "replace")
-            if not got.startswith(want):
+            if want not in got:
                 errors.append(f"sensor.cfg {text!r}: {got.strip()}")
         if not any(e.startswith("sensor.cfg") for e in errors):
             print(f"sensor.cfg: {len(cases)} случаев разбора, неверные значения отклоняются с сохранением прежних")

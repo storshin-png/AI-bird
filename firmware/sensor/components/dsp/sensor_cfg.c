@@ -1,5 +1,6 @@
 #include "sensor_cfg.h"
 
+#include "nn1_prep.h"
 #include "window_contract.h"
 
 #include <stdio.h>
@@ -17,6 +18,34 @@ uint32_t sensor_cfg_hop_samples(uint32_t hop_ms)
         return HOP_INFERENCE_HIGH_SAMPLES;
     default:
         return 0;
+    }
+}
+
+float sensor_cfg_mode_threshold(SensorThresholdMode mode)
+{
+    switch (mode) {
+    case SENSOR_THR_FIELD:
+        return NN1_FIELD_THRESHOLD;
+    case SENSOR_THR_CLIP:
+        return NN1_CLIP_THRESHOLD;
+    default:
+        return NN1_DEFAULT_THRESHOLD;
+    }
+}
+
+const char *sensor_cfg_mode_name(SensorThresholdMode mode)
+{
+    switch (mode) {
+    case SENSOR_THR_DEFAULT:
+        return "default";
+    case SENSOR_THR_FIELD:
+        return "field";
+    case SENSOR_THR_CLIP:
+        return "clip";
+    case SENSOR_THR_CUSTOM:
+        return "custom";
+    default:
+        return "unknown";
     }
 }
 
@@ -39,14 +68,26 @@ static int device_id_ok(const char *id)
     return 1;
 }
 
-int sensor_cfg_defaults(SensorCfg *c, float threshold, uint32_t hop_ms, const char *device_id)
+int sensor_cfg_defaults(SensorCfg *c, SensorThresholdMode threshold_mode, float threshold, uint32_t hop_ms,
+                        const char *device_id)
 {
     uint32_t hop = sensor_cfg_hop_samples(hop_ms);
 
-    if (!c || !(threshold > 0.0f && threshold < 1.0f) || hop == 0 || !device_id || !device_id_ok(device_id)) {
+    if (!c || hop == 0 || !device_id || !device_id_ok(device_id)) {
         return -1;
     }
-    c->threshold = threshold;
+    if (threshold_mode < SENSOR_THR_DEFAULT || threshold_mode > SENSOR_THR_CUSTOM) {
+        return -1;
+    }
+    if (threshold_mode == SENSOR_THR_CUSTOM) {
+        if (!(threshold > 0.0f && threshold < 1.0f)) {
+            return -1;
+        }
+        c->threshold = threshold;
+    } else {
+        c->threshold = sensor_cfg_mode_threshold(threshold_mode);
+    }
+    c->threshold_mode = threshold_mode;
     c->hop_samples = hop;
     snprintf(c->device_id, sizeof c->device_id, "%s", device_id);
     return 0;
@@ -66,6 +107,20 @@ static void trim(char *s)
     if (start > 0) {
         memmove(s, s + start, n - start + 1);
     }
+}
+
+static int parse_mode(const char *value, SensorThresholdMode *mode)
+{
+    if (strcmp(value, "default") == 0) {
+        *mode = SENSOR_THR_DEFAULT;
+    } else if (strcmp(value, "field") == 0) {
+        *mode = SENSOR_THR_FIELD;
+    } else if (strcmp(value, "clip") == 0) {
+        *mode = SENSOR_THR_CLIP;
+    } else {
+        return -1;
+    }
+    return 0;
 }
 
 int sensor_cfg_parse(SensorCfg *c, const char *text, char *err, size_t err_size)
@@ -125,6 +180,15 @@ int sensor_cfg_parse(SensorCfg *c, const char *text, char *err, size_t err_size)
                 return -1;
             }
             next.threshold = t;
+            next.threshold_mode = SENSOR_THR_CUSTOM;
+        } else if (strcmp(key, "threshold_mode") == 0) {
+            SensorThresholdMode mode;
+            if (parse_mode(value, &mode) != 0) {
+                snprintf(err, err_size, "строка %d: threshold_mode только default, field или clip", line_no);
+                return -1;
+            }
+            next.threshold_mode = mode;
+            next.threshold = sensor_cfg_mode_threshold(mode);
         } else if (strcmp(key, "hop_ms") == 0) {
             char *end = NULL;
             unsigned long ms = strtoul(value, &end, 10);

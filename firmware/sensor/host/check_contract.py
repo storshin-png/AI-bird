@@ -17,8 +17,10 @@ PINS_GADGET = ROOT / "firmware" / "gadget_simple" / "main" / "board_pins.h"
 NN1_CMAKE = SENSOR / "components" / "nn1" / "CMakeLists.txt"
 YAML = ROOT / "config" / "window_config.yaml"
 MEL_SOURCE = ROOT / "ml" / "generate_spectrograms.py"
-MODEL_DIR = ROOT / "ml" / "models" / "nn1_int8"
-MODEL = MODEL_DIR / "nn1.espdl"
+MODEL_DIR = ROOT / "ml" / "models" / "nn1_fieldnorm"
+MODEL = MODEL_DIR / "nn1_fieldnorm.espdl"
+KCONFIG = SENSOR / "main" / "Kconfig.projbuild"
+CFG_HEADER = SENSOR / "components" / "dsp" / "sensor_cfg.h"
 CARD = MODEL_DIR / "MODEL_CARD.md"
 MODEL_LIMIT = 500 * 1024
 
@@ -111,16 +113,40 @@ def main() -> int:
         failed.append(f"модель {len(data)} байт больше 500 КБ")
 
     prep = parse_defines(PREP.read_text(encoding="utf-8"))
-    for name, value in (("NN1_INPUT_EXPONENT", -5), ("NN1_OUTPUT_EXPONENT", -4), ("NN1_OUTPUT_LEN", 2),
-                        ("NN1_OUT_BIRD", 1), ("NN1_DEFAULT_THRESHOLD", 0.5)):
+    for name, value in (("NN1_INPUT_EXPONENT", -5), ("NN1_OUTPUT_EXPONENT", -5), ("NN1_OUTPUT_LEN", 2),
+                        ("NN1_OUT_BIRD", 1), ("NN1_INPUT_SCALE", 0.03125), ("NN1_OUTPUT_SCALE", 0.03125),
+                        ("NN1_FIELDNORM_DIV", 10), ("NN1_FIELDNORM_MIN", -3), ("NN1_FIELDNORM_MAX", 4),
+                        ("NN1_DEFAULT_THRESHOLD", 0.5), ("NN1_FIELD_THRESHOLD", 0.41), ("NN1_CLIP_THRESHOLD", 0.88),
+                        ("NN1_FIELD_THRESHOLD_FP32", 0.39), ("NN1_CLIP_THRESHOLD_FP32", 0.85)):
         if prep.get(name) != value:
             failed.append(f"{name}: {prep.get(name)!r}, по карточке {value!r}")
-    for text in ("(1, 1, 128, 216)", "2⁻⁵", "2⁻⁴", "**1 — `bird`**", "Порог по умолчанию | 0.5"):
+    for text in (
+        "(1, 1, 128, 216)",
+        "scale = 2⁻⁵ = 0.03125",
+        "**1 — `bird`**",
+        "x[m,t] = clip( (s[m, t] − mu[m]) / 10 , −3, 4 )",
+        "| По умолчанию | 0.5 | 0.5 |",
+        "| Dual, поле (NES) | **0.39** | 0.41 |",
+        "| Dual, клип (Source) | **0.85** | 0.88 |",
+        "`nn1_fieldnorm.espdl`",
+    ):
         if text not in card:
             failed.append(f"в MODEL_CARD.md нет «{text}» — карточка изменилась, сверить прошивку")
 
-    if "ml/models/nn1_int8" not in NN1_CMAKE.read_text(encoding="utf-8"):
-        failed.append("components/nn1/CMakeLists.txt не ссылается на ml/models/nn1_int8")
+    cmake = NN1_CMAKE.read_text(encoding="utf-8")
+    if "ml/models/nn1_fieldnorm" not in cmake or "nn1_fieldnorm.espdl" not in cmake:
+        failed.append("components/nn1/CMakeLists.txt не ссылается на ml/models/nn1_fieldnorm/nn1_fieldnorm.espdl")
+    if "nn1_int8" in cmake:
+        failed.append("components/nn1/CMakeLists.txt всё ещё ссылается на прежнюю модель ml/models/nn1_int8")
+
+    kconfig = KCONFIG.read_text(encoding="utf-8")
+    for text in ("default SENSOR_THRESHOLD_MODE_DEFAULT", "config SENSOR_THRESHOLD_MODE_FIELD",
+                 "config SENSOR_THRESHOLD_MODE_CLIP", "0.41", "0.88"):
+        if text not in kconfig:
+            failed.append(f"в Kconfig.projbuild нет «{text}»: режим порога поле/клип не настроен")
+    cfg_header = CFG_HEADER.read_text(encoding="utf-8")
+    if "threshold_mode=default" not in cfg_header:
+        failed.append("sensor_cfg.h не описывает ключ threshold_mode для sensor.cfg")
     copies = [p for p in SENSOR.rglob("*.espdl")]
     if copies:
         failed.append(f"копия модели в firmware/sensor: {copies}")
@@ -128,7 +154,7 @@ def main() -> int:
     golden = MODEL_DIR / "golden_vectors"
     for n in range(20):
         for suffix, descr, shape in (("input_int8", "|i1", (128, 216)), ("output_int8", "|i1", (2,)),
-                                     ("logmel", "<f4", (128, 216))):
+                                     ("logmel", "<f4", (128, 216)), ("input_norm", "<f4", (128, 216))):
             path = golden / f"{n:02d}_{suffix}.npy"
             if not path.exists():
                 failed.append(f"нет {path.name}")
@@ -143,7 +169,9 @@ def main() -> int:
     print(
         f"контракт sensor совпал: окно {expected['WINDOW_SAMPLES']} отсчётов, шаги 44100/88200/22050, "
         f"pre-roll {expected['PRE_ROLL_SAMPLES']}, событие {expected['EVENT_WAV_SAMPLES']}, 128 мел; "
-        f"nn1.espdl {len(data)} байт, SHA-256 {sha[:12]}… = карточка; 20 golden vectors, int8 C-порядок"
+        f"nn1_fieldnorm.espdl {len(data)} байт, SHA-256 {sha[:12]}… = карточка; вход field-norm; "
+        f"scale входа и выхода 0.03125; пороги INT8 0.5 / поле 0.41 / клип 0.88; "
+        f"20 golden vectors, int8 C-порядок"
     )
     return 0
 

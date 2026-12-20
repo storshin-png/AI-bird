@@ -315,7 +315,7 @@ static int cmd_decide(float threshold)
     int q0;
     int q1;
 
-    for (q0 = -128; q0 <= 127; q0 += 17) {
+    for (q0 = -128; q0 <= 127; q0++) {
         for (q1 = -128; q1 <= 127; q1++) {
             printf("%d %d %.6f %d\n", q0, q1, (double)nn1_bird_probability((int8_t)q0, (int8_t)q1),
                    nn1_is_bird((int8_t)q0, (int8_t)q1, threshold));
@@ -339,12 +339,13 @@ static int cmd_cfg(const char *path)
     n = fread(text, 1, sizeof text - 1, f);
     fclose(f);
     text[n] = '\0';
-    if (sensor_cfg_defaults(&cfg, 0.5f, 1000, "gs-00") != 0) {
+    if (sensor_cfg_defaults(&cfg, SENSOR_THR_DEFAULT, NN1_DEFAULT_THRESHOLD, 1000, "gs-00") != 0) {
         return 1;
     }
     applied = sensor_cfg_parse(&cfg, text, err, sizeof err);
-    printf("applied=%d threshold=%.3f hop_samples=%u device_id=%s err=%s\n", applied, (double)cfg.threshold,
-           (unsigned)cfg.hop_samples, cfg.device_id, err);
+    printf("applied=%d threshold=%.3f hop_samples=%u device_id=%s threshold_mode=%s err=%s\n", applied,
+           (double)cfg.threshold, (unsigned)cfg.hop_samples, cfg.device_id, sensor_cfg_mode_name(cfg.threshold_mode),
+           err);
     return 0;
 }
 

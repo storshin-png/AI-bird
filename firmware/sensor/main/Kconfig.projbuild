@@ -26,19 +26,46 @@ menu "AI-bird sensor"
         default 2000 if SENSOR_HOP_2000
         default 500 if SENSOR_HOP_500
 
+    choice SENSOR_THRESHOLD_MODE
+        prompt "Режим порога вероятности птицы"
+        default SENSOR_THRESHOLD_MODE_DEFAULT
+        help
+            Пороги из ml/models/nn1_fieldnorm/MODEL_CARD.md. Прошивка решает по INT8-выходу,
+            поэтому для поля и клипа взяты пороги столбца INT8.
+            Переопределяется ключами threshold_mode и threshold в /sdcard/sensor.cfg.
+
+        config SENSOR_THRESHOLD_MODE_DEFAULT
+            bool "По умолчанию: 0.5, единый порог"
+        config SENSOR_THRESHOLD_MODE_FIELD
+            bool "Dual, поле (NES): 0.41 INT8 (FP32 в карточке 0.39)"
+        config SENSOR_THRESHOLD_MODE_CLIP
+            bool "Dual, клип (Source): 0.88 INT8 (FP32 в карточке 0.85)"
+        config SENSOR_THRESHOLD_MODE_CUSTOM
+            bool "Свой порог в тысячных"
+    endchoice
+
+    config SENSOR_THRESHOLD_MODE_ID
+        int
+        default 0 if SENSOR_THRESHOLD_MODE_DEFAULT
+        default 1 if SENSOR_THRESHOLD_MODE_FIELD
+        default 2 if SENSOR_THRESHOLD_MODE_CLIP
+        default 3 if SENSOR_THRESHOLD_MODE_CUSTOM
+
     config SENSOR_THRESHOLD_PERMILLE
-        int "Порог вероятности птицы, тысячные"
+        int "Свой порог вероятности птицы, тысячные"
         range 1 999
         default 500
+        depends on SENSOR_THRESHOLD_MODE_CUSTOM
         help
-            500 = 0.5, порог по умолчанию из ml/models/nn1_int8/MODEL_CARD.md.
+            500 = 0.5. Используется только в режиме «Свой порог в тысячных».
+            Например, 390 = 0.39 и 850 = 0.85 — dual-пороги FP32 из карточки.
             Переопределяется ключом threshold в /sdcard/sensor.cfg.
 
     config SENSOR_GOLDEN_SELFTEST
         bool "Прогнать 20 golden vectors NN1 при старте"
         default n
         help
-            Вшивает ml/models/nn1_int8/golden_vectors/*_input_int8.npy и *_output_int8.npy
+            Вшивает ml/models/nn1_fieldnorm/golden_vectors/*_input_int8.npy и *_output_int8.npy
             (около 560 КБ flash), при старте сравнивает выход ESP-DL с ожидаемым
             и пишет golden.csv в каталог сессии.
 
