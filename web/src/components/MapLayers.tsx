@@ -19,6 +19,8 @@ type MapLayersProps = {
   devices: FeatureCollection<DeviceProperties>;
   tracks: FeatureCollection<TrackProperties>;
   onSelectDevice: (device: DeviceProperties) => void;
+  selectedId?: string;
+  alertId?: string | null;
 };
 
 function deviceColor(status: string): string {
@@ -77,7 +79,7 @@ function FitBounds({
   return null;
 }
 
-export function MapLayers({ devices, tracks, onSelectDevice }: MapLayersProps) {
+export function MapLayers({ devices, tracks, onSelectDevice, selectedId, alertId }: MapLayersProps) {
   const devicesWithPoint = useMemo(
     () => ({
       type: "FeatureCollection" as const,
@@ -97,34 +99,39 @@ export function MapLayers({ devices, tracks, onSelectDevice }: MapLayersProps) {
         key={`tracks-${tracks.features.length}`}
         data={tracks as unknown as GeoJSON.FeatureCollection}
         style={(feature) => {
-          const level = feature?.properties?.level;
-          if (level === "L1") {
+          if (feature?.geometry?.type === "Polygon") {
             return {
-              color: "#8a3a1c",
-              weight: 2,
-              fillColor: "#c45c2a",
-              fillOpacity: 0.28,
-              opacity: 0.85,
+              color: "#4b64a8",
+              weight: 1,
+              fillColor: "#779aff",
+              fillOpacity: 0.12,
+              opacity: 0.48,
+              lineJoin: "round",
             };
           }
           return {
-            color: "#1d4f91",
-            weight: 3,
-            opacity: 0.9,
+            color: "#315381",
+            weight: 1.5,
+            opacity: 0.62,
+            dashArray: "5 5",
+            lineCap: "round",
           };
         }}
       />
       <GeoJSON
-        key={`devices-${devicesWithPoint.features.length}`}
+        key={`devices-${devicesWithPoint.features.length}-${selectedId ?? ""}-${alertId ?? ""}`}
         data={devicesWithPoint as unknown as GeoJSON.FeatureCollection}
         pointToLayer={(feature, latlng) => {
           const status = String(feature.properties?.status ?? "");
+          const selected = feature.properties?.device_id === selectedId;
+          const alert = feature.properties?.device_id === alertId;
           return L.circleMarker(latlng, {
-            radius: 8,
-            color: "#f7f4ec",
-            weight: 2,
-            fillColor: deviceColor(status),
+            radius: alert || selected ? 11 : 8,
+            color: alert ? "#9a3412" : selected ? "#14284d" : "#f7f4ec",
+            weight: alert ? 4 : 2,
+            fillColor: alert ? "#fbbf24" : selected ? "#77aaff" : deviceColor(status),
             fillOpacity: 1,
+            className: alert ? "sensor-marker-alert" : selected ? "sensor-marker-selected" : undefined,
           });
         }}
         onEachFeature={(feature, layer) => {

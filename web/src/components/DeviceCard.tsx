@@ -10,8 +10,8 @@ export function DeviceCard({ device, onClose }: DeviceCardProps) {
     <aside className="device-card" aria-label="Карточка устройства">
       <div className="device-card-head">
         <h2>{device.name || device.device_id}</h2>
-        <button type="button" onClick={onClose}>
-          Закрыть
+        <button type="button" onClick={onClose} aria-label="Закрыть карточку" title="Закрыть карточку">
+          ×
         </button>
       </div>
       <dl>
