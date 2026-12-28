@@ -1,0 +1,47 @@
+menu "AI-bird diag"
+
+    config DIAG_PIN_CLK
+        int "SD CLK (на SPI-модуле CLK/SCK)"
+        range 0 48
+        default 12
+
+    config DIAG_PIN_CMD
+        int "SD CMD (на SPI-модуле DI/MOSI)"
+        range 0 48
+        default 11
+
+    config DIAG_PIN_D0
+        int "SD DAT0 (на SPI-модуле DO/MISO)"
+        range 0 48
+        default 13
+
+    config DIAG_PIN_CS
+        int "SD DAT3/CS, -1 если вывод не заведён на ESP32"
+        range -1 48
+        default 10
+        help
+            На макетке с SPI-модулем CS обычно на GPIO10, как в debug_stand.
+            На плате gadget-simple DAT3 подтянут к 3V3 и на модуль не заведён,
+            а GPIO10 занят RTC_INT: поставить -1.
+
+    config DIAG_SD_SPI_PROBE
+        bool "Пробовать SPI, если SDMMC не прошёл"
+        default y
+        help
+            После команды в режиме SPI карта остаётся в SPI до снятия питания.
+            Поэтому SPI пробуется только после неудачи SDMMC.
+
+    config DIAG_SD_WRITE_MB
+        int "Объём теста записи, МБ"
+        range 1 64
+        default 8
+
+    config DIAG_SD_VERBOSE
+        bool "Подробный лог драйвера SD во время проверки"
+        default y
+
+    config DIAG_MIC
+        bool "Проверять микрофоны"
+        default y
+
+endmenu
