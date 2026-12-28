@@ -134,10 +134,30 @@ def main() -> int:
             failed.append(f"в MODEL_CARD.md нет «{text}» — карточка изменилась, сверить прошивку")
 
     cmake = NN1_CMAKE.read_text(encoding="utf-8")
-    if "ml/models/nn1_fieldnorm" not in cmake or "nn1_fieldnorm.espdl" not in cmake:
-        failed.append("components/nn1/CMakeLists.txt не ссылается на ml/models/nn1_fieldnorm/nn1_fieldnorm.espdl")
+    if '"${CMAKE_CURRENT_LIST_DIR}/model"' not in cmake or "nn1_fieldnorm.espdl" not in cmake:
+        failed.append("components/nn1/CMakeLists.txt не берёт модель из components/nn1/model/nn1_fieldnorm.espdl")
     if "nn1_int8" in cmake:
         failed.append("components/nn1/CMakeLists.txt всё ещё ссылается на прежнюю модель ml/models/nn1_int8")
+
+    local_model = SENSOR / "components" / "nn1" / "model" / "nn1_fieldnorm.espdl"
+    if not local_model.exists():
+        failed.append(f"нет модели в поставке: {local_model}")
+    elif local_model.read_bytes() != data:
+        failed.append("components/nn1/model/nn1_fieldnorm.espdl отличается от ml/models/nn1_fieldnorm/nn1_fieldnorm.espdl")
+
+    for lib, manifest in (
+        ("esp-dl", SENSOR / "components" / "esp-dl" / "fbs_loader" / "lib" / "esp32s3" / "libfbs_model.a"),
+        ("esp_new_jpeg", SENSOR / "components" / "esp_new_jpeg" / "lib" / "esp32s3" / "libesp_new_jpeg.a"),
+    ):
+        if not (SENSOR / "components" / lib / "CMakeLists.txt").exists() or not manifest.exists():
+            failed.append(f"в поставке нет библиотеки components/{lib} для esp32s3")
+
+    nn1_manifest = (SENSOR / "components" / "nn1" / "idf_component.yml").read_text(encoding="utf-8")
+    if 'override_path: "../esp-dl"' not in nn1_manifest:
+        failed.append("components/nn1/idf_component.yml не указывает локальный esp-dl")
+    dl_manifest = (SENSOR / "components" / "esp-dl" / "idf_component.yml").read_text(encoding="utf-8")
+    if 'override_path: "../esp_new_jpeg"' not in dl_manifest:
+        failed.append("components/esp-dl/idf_component.yml не указывает локальный esp_new_jpeg")
 
     kconfig = KCONFIG.read_text(encoding="utf-8")
     for text in ("default SENSOR_THRESHOLD_MODE_DEFAULT", "config SENSOR_THRESHOLD_MODE_FIELD",
@@ -147,9 +167,15 @@ def main() -> int:
     cfg_header = CFG_HEADER.read_text(encoding="utf-8")
     if "threshold_mode=default" not in cfg_header:
         failed.append("sensor_cfg.h не описывает ключ threshold_mode для sensor.cfg")
-    copies = [p for p in SENSOR.rglob("*.espdl")]
-    if copies:
-        failed.append(f"копия модели в firmware/sensor: {copies}")
+    expected_copy = SENSOR / "components" / "nn1" / "model" / "nn1_fieldnorm.espdl"
+    library_dirs = {SENSOR / "components" / "esp-dl", SENSOR / "components" / "esp_new_jpeg"}
+    extra_copies = [
+        p for p in SENSOR.rglob("*.espdl")
+        if p.resolve() != expected_copy.resolve()
+        and not any(lib.resolve() in p.resolve().parents for lib in library_dirs)
+    ]
+    if extra_copies:
+        failed.append(f"лишняя копия модели в firmware/sensor: {extra_copies}")
 
     golden = MODEL_DIR / "golden_vectors"
     for n in range(20):

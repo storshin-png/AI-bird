@@ -1,4 +1,6 @@
-# Полная прошивка датчика с NN1 INT8
+# Окончательная прошивка датчика с распознаванием NN1 INT8, без радиоканала
+
+Третья из трёх прошивок платы gadget-simple. Первая — первоначальная [`../gadget_simple/`](../gadget_simple/README.md), вторая — постоянная запись [`../recorder/`](../recorder/README.md). Обзор всех прошивок: [`../README.md`](../README.md).
 
 Пакет `CTO-003`, ветка `firmware/sensor`; пакет `CTO-004`, ветка `firmware/sensor-fieldnorm`: вход NN1 переведён на field-norm по модели ML-009. Плата `hardware/gadget-simple`, модуль ESP32-S3 N8R8 (8 МБ flash, 8 МБ Octal PSRAM). Пины и SDMMC 1-bit — как в `../gadget_simple/`.
 
@@ -16,7 +18,7 @@
    ```
 
    z-score всего окна в пути к модели не используется.
-3. NN1 через ESP-DL (`espressif/esp-dl ^3.1.0` из реестра компонентов). При старте прошивка сверяет вход и выход модели с карточкой: int8, 128×216 и 2 элемента, экспоненты −5 и −5 (scale 0.03125 у входа и у выхода). При расхождении датчик останавливается.
+3. NN1 через ESP-DL 3.1.5. Библиотека лежит в `components/esp-dl/`, её зависимость `esp_new_jpeg` 0.6.1 — в `components/esp_new_jpeg/`. Сборка берёт обе из каталога проекта и не скачивает их из реестра компонентов. При старте прошивка сверяет вход и выход модели с карточкой: int8, 128×216 и 2 элемента, экспоненты −5 и −5 (scale 0.03125 у входа и у выхода). При расхождении датчик останавливается.
 4. Окно «птица», если `(q[1] − q[0]) · 0.03125 > ln(t / (1 − t))`. При t = 0.5 это `q[1] > q[0]`. Вероятность `p = 1 / (1 + exp(−(q[1] − q[0]) · 0.03125))`.
 5. Событие — WAV 10 с, 4 канала. Начало — начало первого окна «птица» минус 2 с, но не раньше конца прошлого события. Окна «птица», начавшиеся внутри открытого события, вливаются в него, а не дают новый файл. Запись WAV: `.tmp` → `fsync` → переименование в `.wav`, перед записью — проверка места.
 6. На каждое событие — строка в `events.jsonl`, на каждое окно — строка в `windows.csv`. Радио не включается.
@@ -25,7 +27,7 @@
 
 ### Где модель
 
-`nn1_fieldnorm.espdl` вшивается во flash в составе приложения (rodata, выравнивание 16 байт через `target_add_aligned_binary_data` из ESP-DL). `components/nn1/CMakeLists.txt` берёт файл прямо из `../../ml/models/nn1_fieldnorm/`, копии в `firmware/` нет. Отдельный раздел не понадобился: модель 151 840 байт (148.3 КБ), раздел приложения 4 МБ (`partitions.csv`), всё прошивается одним `idf.py flash`.
+`nn1_fieldnorm.espdl` вшивается во flash в составе приложения (rodata, выравнивание 16 байт через `target_add_aligned_binary_data` из ESP-DL). `components/nn1/CMakeLists.txt` берёт файл из `components/nn1/model/nn1_fieldnorm.espdl`. Это побайтовая копия `ml/models/nn1_fieldnorm/nn1_fieldnorm.espdl`, рядом лежат карточка и golden vectors. Отдельный раздел не понадобился: модель 151 840 байт (148.3 КБ), раздел приложения 4 МБ (`partitions.csv`), всё прошивается одним `idf.py flash`.
 
 ## Настройки
 
@@ -82,6 +84,16 @@ device_id=gs-01
 
 ## Сборка
 
+В каталоге `firmware/sensor` уже лежат библиотеки и модель, нужные для сборки:
+
+| Что | Где |
+|---|---|
+| ESP-DL 3.1.5, лицензия MIT | `components/esp-dl/` |
+| esp_new_jpeg 0.6.1, зависимость ESP-DL, лицензия Espressif MIT | `components/esp_new_jpeg/` |
+| Модель `nn1_fieldnorm.espdl`, карточка, golden vectors | `components/nn1/model/` |
+
+Для сборки на компьютере нужен установленный ESP-IDF ≥ 5.3. Сам ESP-IDF в поставку проекта не входит.
+
 ESP-IDF ≥ 5.3:
 
 ```text
@@ -106,7 +118,7 @@ python firmware/sensor/host/test_pipeline.py
 
 | Скрипт | Что проверяет |
 |---|---|
-| `check_contract.py` | `window_contract.h` = `window_config.yaml`; пины = `gadget_simple`; SHA-256 и размер `nn1_fieldnorm.espdl` = карточка; экспоненты, scale, field-norm, пороги и индекс `bird` = карточка; режимы порога в menuconfig и `sensor.cfg`; 20 golden vectors field-norm в C-порядке; копии модели в `firmware/` нет |
+| `check_contract.py` | `window_contract.h` = `window_config.yaml`; пины = `gadget_simple`; SHA-256 и размер `nn1_fieldnorm.espdl` = карточка; экспоненты, scale, field-norm, пороги и индекс `bird` = карточка; режимы порога в menuconfig и `sensor.cfg`; 20 golden vectors field-norm в C-порядке; копия модели в `components/nn1/model/` совпадает с `ml/models/nn1_fieldnorm/`; локальные библиотеки `esp-dl` и `esp_new_jpeg` на месте |
 | `test_log_mel.py` | C-код через кольцо и среднее 4 каналов против `wav_to_log_mel(..., mix_channels=True)` на синтетическом сигнале; число окон при шаге 1.0, 2.0 и 0.5 с |
 | `test_nn1_input.py` | field-norm и квантование C на `NN_logmel` из `ml/models/nn1_fieldnorm/golden_vectors/` дают `NN_input_norm` и `NN_input_int8` побайтно; вероятность и порог — по формуле карточки со scale 0.03125, включая dual-пороги 0.41 и 0.88. Golden vectors `ml/models/nn1_int8/` с z-score не используются |
 | `test_pipeline.py` | кольцо → окна → склейка → WAV с pre-roll → `events.jsonl` и `windows.csv`; выходы NN1 подставлены. Плюс разбор `sensor.cfg`, включая `threshold_mode` |
