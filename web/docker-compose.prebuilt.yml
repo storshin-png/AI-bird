@@ -1,0 +1,10 @@
+# Запуск карты из готового образа без локальной сборки.
+# Образ загружается из архива релиза: docker load -i aibird-web.tar
+# Собран с VITE_AUTH_URL=http://127.0.0.1:8001 и VITE_API_URL=http://127.0.0.1:8000.
+# Запуск из web/:
+#   docker compose -f docker-compose.yml -f docker-compose.prebuilt.yml up -d
+
+services:
+  web:
+    image: aibird-web-web:latest
+    pull_policy: never

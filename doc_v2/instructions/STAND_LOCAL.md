@@ -5,6 +5,21 @@
 Репозиторий: https://github.com/storshin-png/AI-bird  
 Стенд уже в Git (`main`): код в `cloud/` и `web/`. Отдельный архив не нужен.
 
+Есть два способа запуска:
+
+- **Готовые образы** из релиза GitHub — без сборки, быстрее. Раздел 2а.
+- **Сборка из исходников** — разделы 2 и 3. Нужна, если вы меняете код `cloud/` или `web/`.
+
+Готовые образы: релиз [`stand-2026-12-28`](https://github.com/storshin-png/AI-bird/releases/tag/stand-2026-12-28), сборка из `main` `8eacd99`, интерфейс мониторинга из PR #80.
+
+| Архив | Образ | Что внутри |
+|---|---|---|
+| `aibird-stand-app.tar` (92 МБ) | `aibird-stand-app:demo` | auth, API, ingest, wav-worker, миграции, демо-сид |
+| `aibird-stand-postgres.tar` (274 МБ) | `aibird-stand-postgres:pg16-postgis3.4-timescaledb2` | PostgreSQL 16 + PostGIS 3.4 + TimescaleDB 2 |
+| `aibird-web.tar` (20 МБ) | `aibird-web-web:latest` | карта и панель мониторинга |
+
+MQTT, Redis и S3 (`eclipse-mosquitto`, `redis`, `pgsty/silo`) Docker скачивает из Docker Hub сам.
+
 ---
 
 ## 0. Что понадобится
@@ -34,6 +49,48 @@ git pull
 ```
 
 Дальше все пути — относительно каталога `AI-bird`.
+
+---
+
+## 2а. Быстрый запуск из готовых образов
+
+### 2а.1. Скачать и загрузить образы
+
+Скачать три архива со страницы [релиза](https://github.com/storshin-png/AI-bird/releases/tag/stand-2026-12-28) или командой из каталога `AI-bird` (в Windows 10+ `curl` есть по умолчанию):
+
+```text
+curl -LO https://github.com/storshin-png/AI-bird/releases/download/stand-2026-12-28/aibird-stand-app.tar
+curl -LO https://github.com/storshin-png/AI-bird/releases/download/stand-2026-12-28/aibird-stand-postgres.tar
+curl -LO https://github.com/storshin-png/AI-bird/releases/download/stand-2026-12-28/aibird-web.tar
+```
+
+Загрузить в Docker:
+
+```text
+docker load -i aibird-stand-app.tar
+docker load -i aibird-stand-postgres.tar
+docker load -i aibird-web.tar
+```
+
+Архивы `*.tar` в Git не коммитить; после `docker load` их можно удалить.
+
+### 2а.2. Запустить
+
+Скопировать `.env` как в шагах 2.1 и 3.1, затем:
+
+```text
+cd cloud
+docker compose -f docker-compose.yml -f docker-compose.prebuilt.yml --profile demo up -d
+
+cd ../web
+docker compose -f docker-compose.yml -f docker-compose.prebuilt.yml up -d
+```
+
+Браузер: http://127.0.0.1:4173, вход из раздела 4. Проверка и остановка — как в разделах 2.3 и 5, с теми же `-f`.
+
+Если без `-f docker-compose.prebuilt.yml` выполнить `docker compose up`, Docker пересоберёт образы из исходников.
+
+Готовый образ карты собран с адресами Backend `http://127.0.0.1:8001` и `http://127.0.0.1:8000`. Для других адресов собирайте карту из исходников (раздел 3).
 
 ---
 
@@ -193,6 +250,27 @@ docker compose --profile demo logs -f auth api demo-seed
 ---
 
 ## Краткая шпаргалка
+
+Готовые образы:
+
+```text
+git clone https://github.com/storshin-png/AI-bird.git
+cd AI-bird
+# скачать три архива релиза stand-2026-12-28 (раздел 2а.1), затем:
+docker load -i aibird-stand-app.tar
+docker load -i aibird-stand-postgres.tar
+docker load -i aibird-web.tar
+
+cd cloud
+copy .env.example .env          # или: cp .env.example .env
+docker compose -f docker-compose.yml -f docker-compose.prebuilt.yml --profile demo up -d
+
+cd ../web
+copy .env.example .env          # или: cp .env.example .env
+docker compose -f docker-compose.yml -f docker-compose.prebuilt.yml up -d
+```
+
+Сборка из исходников:
 
 ```text
 git clone https://github.com/storshin-png/AI-bird.git
