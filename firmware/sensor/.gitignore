@@ -11,4 +11,9 @@ __pycache__/
 *.f32
 *.i8
 *.npy
+# Golden vectors модели входят в поставку прошивки.
+!components/nn1/model/golden_vectors/*.npy
 host/out/
+# Примеры и тесты вендорных библиотек для сборки не нужны.
+components/esp-dl/external_examples/
+components/esp_new_jpeg/test_app/

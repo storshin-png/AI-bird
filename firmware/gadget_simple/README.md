@@ -1,4 +1,6 @@
-# Прошивка платы gadget-simple (4 микрофона)
+# Первоначальная прошивка платы gadget-simple (4 микрофона)
+
+Первая из трёх прошивок платы gadget-simple. Вторая — постоянная запись [`../recorder/`](../recorder/README.md), третья — окончательная с распознаванием [`../sensor/`](../sensor/README.md). Обзор всех прошивок: [`../README.md`](../README.md).
 
 Захват четырёх SPH0645LM4H-B на плате `hardware/gadget-simple`, окно 2.5 с, log-mel на SD.
 
