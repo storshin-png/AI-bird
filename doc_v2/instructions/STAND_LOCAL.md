@@ -5,6 +5,21 @@
 Репозиторий: https://github.com/storshin-png/AI-bird  
 Стенд уже в Git (`main`): код в `cloud/` и `web/`. Отдельный архив не нужен.
 
+Есть два способа запуска:
+
+- **Готовые образы** из GitHub Container Registry — без сборки, быстрее. Раздел 2а.
+- **Сборка из исходников** — разделы 2 и 3. Нужна, если вы меняете код `cloud/` или `web/`.
+
+Готовые образы (сборка 2026-12-28, `main` `8eacd99`, интерфейс мониторинга из PR #80):
+
+| Образ | Что внутри |
+|---|---|
+| `ghcr.io/storshin-png/aibird-stand-app` | auth, API, ingest, wav-worker, миграции, демо-сид |
+| `ghcr.io/storshin-png/aibird-stand-postgres` | PostgreSQL 16 + PostGIS 3.4 + TimescaleDB 2 |
+| `ghcr.io/storshin-png/aibird-web` | карта и панель мониторинга |
+
+Теги: `latest` и дата сборки (`2026-12-28`).
+
 ---
 
 ## 0. Что понадобится
@@ -34,6 +49,26 @@ git pull
 ```
 
 Дальше все пути — относительно каталога `AI-bird`.
+
+---
+
+## 2а. Быстрый запуск из готовых образов
+
+Скопировать `.env` как в шагах 2.1 и 3.1, затем:
+
+```text
+cd cloud
+docker compose -f docker-compose.yml -f docker-compose.ghcr.yml --profile demo up -d
+
+cd ../web
+docker compose -f docker-compose.yml -f docker-compose.ghcr.yml up -d
+```
+
+Браузер: http://127.0.0.1:4173, вход из раздела 4. Проверка и остановка — как в разделах 2.3 и 5, с теми же `-f`.
+
+Конкретная сборка вместо `latest`: задать переменную `AIBIRD_STAND_TAG=2026-12-28` перед командой (PowerShell: `$env:AIBIRD_STAND_TAG="2026-12-28"`).
+
+Готовый образ карты собран с адресами Backend `http://127.0.0.1:8001` и `http://127.0.0.1:8000`. Для других адресов собирайте карту из исходников (раздел 3).
 
 ---
 
@@ -193,6 +228,21 @@ docker compose --profile demo logs -f auth api demo-seed
 ---
 
 ## Краткая шпаргалка
+
+Готовые образы:
+
+```text
+git clone https://github.com/storshin-png/AI-bird.git
+cd AI-bird/cloud
+copy .env.example .env          # или: cp .env.example .env
+docker compose -f docker-compose.yml -f docker-compose.ghcr.yml --profile demo up -d
+
+cd ../web
+copy .env.example .env          # или: cp .env.example .env
+docker compose -f docker-compose.yml -f docker-compose.ghcr.yml up -d
+```
+
+Сборка из исходников:
 
 ```text
 git clone https://github.com/storshin-png/AI-bird.git
