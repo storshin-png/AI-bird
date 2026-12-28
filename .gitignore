@@ -44,3 +44,6 @@ Desktop.ini
 /hardware/gadget-simple/
 /doc_v2/product/stand-acceptance-checklist.md
 
+
+# Архивы образов демо-стенда из релиза (doc_v2/instructions/STAND_LOCAL.md)
+/aibird-*.tar

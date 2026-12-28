@@ -1,9 +1,0 @@
-# Готовый образ карты из GitHub Container Registry вместо локальной сборки.
-# Образ собран с VITE_AUTH_URL=http://127.0.0.1:8001 и VITE_API_URL=http://127.0.0.1:8000.
-# Запуск из web/:
-#   docker compose -f docker-compose.yml -f docker-compose.ghcr.yml up -d
-
-services:
-  web:
-    image: ghcr.io/storshin-png/aibird-web:${AIBIRD_STAND_TAG:-latest}
-    pull_policy: always

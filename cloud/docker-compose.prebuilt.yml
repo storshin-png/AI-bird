@@ -1,0 +1,20 @@
+# Запуск демо-стенда из готовых образов без локальной сборки.
+# Образы загружаются из архивов релиза: docker load -i aibird-stand-app.tar и т.д.
+# Запуск из cloud/:
+#   docker compose -f docker-compose.yml -f docker-compose.prebuilt.yml --profile demo up -d
+
+x-prebuilt-app: &prebuilt-app
+  image: aibird-stand-app:demo
+  pull_policy: never
+
+services:
+  postgres:
+    image: aibird-stand-postgres:pg16-postgis3.4-timescaledb2
+    pull_policy: never
+  migrate: *prebuilt-app
+  auth: *prebuilt-app
+  api: *prebuilt-app
+  ingest: *prebuilt-app
+  wav-worker: *prebuilt-app
+  init-bucket: *prebuilt-app
+  demo-seed: *prebuilt-app
