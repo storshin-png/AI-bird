@@ -29,4 +29,6 @@ python ml/cut_fragments.py --input data/field --output data/fragments --mix-chan
 
 ## Модель для прошивки
 
-`models/nn1_int8/` — NN1 INT8 для ESP-DL на ESP32-S3: `nn1.espdl`, карточка `MODEL_CARD.md` (вход, нормализация, scale входа и выхода, порог, метрики) и `golden_vectors/` для проверки прошивки. Собирается `ml/quantize_nn1_int8.py` из весов FP32, которые лежат вне git. Пакет `ML-006`. Прогон тестовый: test не полевой, метрика MVP не закрыта.
+Актуальная модель для прошивки `firmware/sensor/` — `models/nn1_fieldnorm/`: `nn1_fieldnorm.espdl`, карточка `MODEL_CARD.md` и `golden_vectors/`. Вход — field-norm: `clip((s − среднее по времени внутри мел-полосы) / 10, −3, 4)`. Собирается `ml/quantize_nn1_fieldnorm_int8.py`. Пакет `ML-009`, отчёт `nn1_fieldnorm_orn_report.md`. Прогон тестовый: test не полевой, метрика MVP не закрыта.
+
+`models/nn1_int8/` — прежняя NN1 INT8 из пакета `ML-006` со входом z-score: `nn1.espdl`, карточка `MODEL_CARD.md` и `golden_vectors/`. Для новой выгрузки этот контракт входа устарел. Каталог оставлен как история ML-006.
