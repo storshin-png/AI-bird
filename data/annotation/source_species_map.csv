@@ -1,0 +1,157 @@
+source,original_name,name_from_file,scientific_name,in_pilot_50,comment
+colab_bird_practic,8d4b113a2795b5d95e1bf335ae232b4b.mp3,,,false,имя файла не называет вид (хэш вместо имени)
+colab_bird_practic,Bolotnaja_kamyshovka.mp3,Болотная камышевка,Acrocephalus palustris,true,соответствие звуку на слух не проверено
+colab_bird_practic,Bolshaja_sinica.mp3,Большая синица,Parus major,true,соответствие звуку на слух не проверено
+colab_bird_practic,Bormotushka.mp3,Бормотушка,,false,вне 50 видов пилота (Iduna caligata); соответствие звуку на слух не проверено
+colab_bird_practic,Burogolovaja_gaichka.mp3,Буроголовая гаичка,,false,вне 50 видов пилота (Poecile montanus); соответствие звуку на слух не проверено
+colab_bird_practic,CHechevica.mp3,Обыкновенная чечевица,Carpodacus erythrinus,true,соответствие звуку на слух не проверено
+colab_bird_practic,CHizh.mp3,Чиж,Spinus spinus,true,в Colab запись помечена «Шум» — ошибка вида в Colab; соответствие звуку на слух не проверено
+colab_bird_practic,Derjaba.mp3,Деряба,Turdus viscivorus,true,соответствие звуку на слух не проверено
+colab_bird_practic,Ivolga.mp3,Иволга,Oriolus oriolus,true,соответствие звуку на слух не проверено
+colab_bird_practic,Jastrebinaja_slavka.mp3,Ястребиная славка,,false,вне 50 видов пилота (Curruca nisoria); соответствие звуку на слух не проверено
+colab_bird_practic,Korolyok.mp3,Желтоголовый королёк,,false,"вне 50 видов пилота (Regulus regulus); по имени «королёк», вид рода Regulus не уточнён; соответствие звуку на слух не проверено"
+colab_bird_practic,Kozodoi.mp3,Обыкновенный козодой,,false,вне 50 видов пилота (Caprimulgus europaeus); соответствие звуку на слух не проверено
+colab_bird_practic,Krapivnik.mp3,Крапивник,Troglodytes troglodytes,true,соответствие звуку на слух не проверено
+colab_bird_practic,Lazorevka.mp3,Обыкновенная лазоревка,Cyanistes caeruleus,true,соответствие звуку на слух не проверено
+colab_bird_practic,Lesnoi_konyok.mp3,Лесной конёк,,false,вне 50 видов пилота (Anthus trivialis); соответствие звуку на слух не проверено
+colab_bird_practic,Malaja_muholovka.mp3,Малая мухоловка,,false,вне 50 видов пилота (Ficedula parva); соответствие звуку на слух не проверено
+colab_bird_practic,Moskovka.mp3,Московка,Periparus ater,true,соответствие звуку на слух не проверено
+colab_bird_practic,Pevchii_drozd.mp3,Певчий дрозд,Turdus philomelos,true,соответствие звуку на слух не проверено
+colab_bird_practic,Pishuha.mp3,Обыкновенная пищуха,Certhia familiaris,true,соответствие звуку на слух не проверено
+colab_bird_practic,Popolzen.mp3,Обыкновенный поползень,Sitta europaea,true,соответствие звуку на слух не проверено
+colab_bird_practic,Rechnaja_krachka.mp3,Речная крачка,,false,вне 50 видов пилота (Sterna hirundo); соответствие звуку на слух не проверено
+colab_bird_practic,Rechnoi_sverchok.mp3,Речной сверчок,Locustella fluviatilis,true,соответствие звуку на слух не проверено
+colab_bird_practic,Sadovaja_gorihvostka.mp3,Садовая горихвостка,Phoenicurus phoenicurus,true,соответствие звуку на слух не проверено
+colab_bird_practic,Seraja_slavka.mp3,Серая славка,,false,вне 50 видов пилота (Curruca communis); в Colab запись помечена «Воробей» — ошибка вида в Colab; соответствие звуку на слух не проверено
+colab_bird_practic,Skvorec.mp3,Обыкновенный скворец,Sturnus vulgaris,true,соответствие звуку на слух не проверено
+colab_bird_practic,Snegir.mp3,Обыкновенный снегирь,Pyrrhula pyrrhula,true,соответствие звуку на слух не проверено
+colab_bird_practic,Soika.mp3,Сойка,Garrulus glandarius,true,соответствие звуку на слух не проверено
+colab_bird_practic,Solovei.mp3,Обыкновенный соловей,Luscinia luscinia,true,"имя «соловей» без уточнения; принят обыкновенный соловей региона, южного соловья (L. megarhynchos) по имени исключить нельзя; соответствие звуку на слух не проверено"
+colab_bird_practic,Sorokoput-zhulan.mp3,Обыкновенный жулан,Lanius collurio,true,соответствие звуку на слух не проверено
+colab_bird_practic,Udod.mp3,Удод,,false,вне 50 видов пилота (Upupa epops); соответствие звуку на слух не проверено
+colab_bird_practic,Varakushka.mp3,Варакушка,Luscinia svecica,true,соответствие звуку на слух не проверено
+colab_bird_practic,Zelenushka.mp3,Обыкновенная зеленушка,Chloris chloris,true,соответствие звуку на слух не проверено
+colab_bird_practic,Zelyonaja_penochka.mp3,Зеленая пеночка,Phylloscopus trochiloides,true,соответствие звуку на слух не проверено
+colab_bird_practic,Zelyonaja_peresmeshka.mp3,Зеленая пересмешка,,false,вне 50 видов пилота (Hippolais icterina); соответствие звуку на слух не проверено
+colab_bird_practic,Zhyoltaja_trjasoguzka.mp3,Желтая трясогузка,,false,вне 50 видов пилота (Motacilla flava); соответствие звуку на слух не проверено
+colab_bird_practic,Zjablik.mp3,Зяблик,Fringilla coelebs,true,соответствие звуку на слух не проверено
+colab_bird_practic,bf6f92650a659481e5ea2fd58607e9e2.mp3,,,false,имя файла не называет вид (хэш вместо имени)
+colab_bird_practic,chelovek-nervnichaet-ego-serdce-bystro-betsya(zvukovmir.com).mp3,,,false,"не птица: шум или посторонний звук, вид не назначается"
+colab_bird_practic,cranes.mp3,журавли,,false,"по имени только «журавли», вид не указан; журавлей нет в 50 видах пилота; соответствие звуку на слух не проверено"
+colab_bird_practic,creek_trickle_water_rocks_shallow_buderim_forest_qld_australia.mp3,,,false,"не птица: шум или посторонний звук, вид не назначается"
+colab_bird_practic,crow-croaks.mp3,ворона,,false,"по имени только «crow», вид не указан (серая ворона, чёрная ворона или американская ворона); соответствие звуку на слух не проверено"
+colab_bird_practic,dolphins_underwater_song_clicks_noise_caribbean_mexico.mp3,,,false,"не птица: шум или посторонний звук, вид не назначается"
+colab_bird_practic,dove-sound-pigeon-cooing.*,голубь,,false,"голубиные не входят в 50 видов пилота, вид не указан; соответствие звуку на слух не проверено"
+colab_bird_practic,e7d2ef78955884046d01dc5bbb22b868.mp3,,,false,имя файла не называет вид (хэш вместо имени)
+colab_bird_practic,kontaktnyiy-zov-v-polte.*,,,false,имя файла не называет вид («контактный зов в полёте»)
+colab_bird_practic,lesnaya-melodiya-drevesnitsyi-pevtsa.mp3,,,false,"имя файла не называет вид («древесница», вид не указан)"
+colab_bird_practic,loon.mp3,гагара,,false,"гагары не входят в 50 видов пилота, вид не указан; label_hint=no_bird в index.csv ошибочен, гагара — птица; соответствие звуку на слух не проверено"
+colab_bird_practic,minony-poyut-novogodnyuyu-pesnyu(zvukovmir.com).mp3,,,false,"не птица: шум или посторонний звук, вид не назначается"
+colab_bird_practic,morning_light_surf_20_yards_away_01_stereo.mp3,,,false,"не птица: шум или посторонний звук, вид не назначается"
+colab_bird_practic,nalivayut-zhidkost-v-kolbu-stavyat-na-stol(zvukovmir.com).*,,,false,"не птица: шум или посторонний звук, вид не назначается"
+colab_bird_practic,nature_ambience_with_frogs.mp3,,,false,"не птица: шум или посторонний звук, вид не назначается"
+colab_bird_practic,nature_insects_marsh_near_shore_small_lake.mp3,,,false,"не птица: шум или посторонний звук, вид не назначается"
+colab_bird_practic,osennee-nasvistyivanie-samtsa.mp3,,,false,имя файла не называет вид («осеннее насвистывание самца»)
+colab_bird_practic,plavanie-v-basseyne-na-otkrytom-vozduhe(zvukovmir.com).mp3,,,false,"не птица: шум или посторонний звук, вид не назначается (плавание в бассейне); label_hint=bird в index.csv ошибочен"
+colab_bird_practic,rannee-utro-samets-na-vetke.mp3,,,false,"имя файла не называет вид («раннее утро, самец на ветке»)"
+colab_bird_practic,repeating-melodic-chirping.*,,,false,имя файла не называет вид
+colab_bird_practic,robin-bird-song.mp3,robin,,false,"по имени «robin»: зарянка (Erithacus rubecula) или американский дрозд (Turdus migratorius), по имени не решить; соответствие звуку на слух не проверено"
+colab_bird_practic,shumnyiy-les-penie-mejdu-ptits.*,,,false,"смесь нескольких птиц, один вид не назначается"
+colab_bird_practic,song-of-the-lark.mp3,жаворонок,,false,"по имени только «lark», вид не указан; жаворонков нет в 50 видах пилота; соответствие звуку на слух не проверено"
+colab_bird_practic,sounds-fresh-sparrow.*,воробей,,false,"по имени только «sparrow»: домовый или полевой воробей, по имени не решить; соответствие звуку на слух не проверено"
+colab_bird_practic,the-cry-of-a-woodpecker-in-the-forest-thicket.*,дятел,,false,"дятлы не входят в 50 видов пилота, вид не указан; соответствие звуку на слух не проверено"
+colab_bird_practic,the-forest-thrush-sings.mp3,дрозд,,false,"по имени только «forest thrush», вид дрозда не указан; соответствие звуку на слух не проверено"
+colab_bird_practic,zvuk-gde-uchitelnica-govorit-frazu-vy-samyy-hudshiy-klass(zvukovmir.com).*,,,false,"не птица: шум или посторонний звук, вид не назначается"
+colab_bird_practic,Завывающий и дующий ветер.mp3,,,false,"не птица: шум или посторонний звук, вид не назначается"
+colab_bird_practic,Звук ветра в природе пустыня степь.mp3,,,false,"не птица: шум или посторонний звук, вид не назначается"
+colab_bird_practic,Звук грозы без дождя.mp3,,,false,"не птица: шум или посторонний звук, вид не назначается"
+colab_bird_practic,Звук дождевых капель по палатке.mp3,,,false,"не птица: шум или посторонний звук, вид не назначается"
+colab_bird_practic,Звук извержения гейзера в природе.mp3,,,false,"не птица: шум или посторонний звук, вид не назначается"
+colab_bird_practic,Звук морских волн в океане.mp3,,,false,"не птица: шум или посторонний звук, вид не назначается"
+colab_bird_practic,Звук очень громкого грома.mp3,,,false,"не птица: шум или посторонний звук, вид не назначается"
+colab_bird_practic,Игра в теннис в помещении.mp3,,,false,"не птица: шум или посторонний звук, вид не назначается"
+colab_bird_practic,"Лесоповал_ бензопила, распиловка бревна на части.mp3",,,false,"не птица: шум или посторонний звук, вид не назначается"
+birdaudioproject,XC1014924 - Fieldfare - Turdus pilaris.mp3,Fieldfare,Turdus pilaris,true,колонка species в 7 окнах: Fieldfare ×7; соответствие звуку на слух не проверено
+birdaudioproject,XC1035141 - Eurasian Skylark - Alauda arvensis.mp3,Eurasian Skylark,,false,вне 50 видов пилота (Alauda arvensis); колонка species в 4 окнах: Eurasian Skylark ×4; соответствие звуку на слух не проверено
+birdaudioproject,XC1039731 - Eurasian Magpie - Pica pica pica.wav,Pica Pica,Pica pica,true,"колонка species в 3 окнах: Pica Pica ×2, Pica pica ×1; соответствие звуку на слух не проверено"
+birdaudioproject,XC1059416 - Grey Heron - Ardea cinerea.wav,Grey Heron,,false,"вне 50 видов пилота (Ardea cinerea); колонка species в 2 окнах: Grey Heron ×1, unknown ×1; соответствие звуку на слух не проверено"
+birdaudioproject,XC1152296 - Common Chaffinch - Fringilla coelebs.wav,Common Chaffinch,Fringilla coelebs,true,колонка species в 1 окнах: Common Chaffinch ×1; соответствие звуку на слух не проверено
+birdaudioproject,XC1168304 - Eurasian Bullfinch - Pyrrhula pyrrhula pyrhula.wav,Eurasian Bullfinch,Pyrrhula pyrrhula,true,колонка species в 3 окнах: Eurasian Bullfinch ×3; соответствие звуку на слух не проверено
+birdaudioproject,XC1174996 - Eurasian Jay - Garrulus glandarius glandarius.wav,Eurasian Jay,Garrulus glandarius,true,колонка species в 1 окнах: Eurasian Jay ×1; соответствие звуку на слух не проверено
+birdaudioproject,XC1180584 - Great Spotted Woodpecker - Dendrocopos major.mp3,Great Spotted Woodpecker,,false,вне 50 видов пилота (Dendrocopos major); колонка species в 1 окнах: Great Spotted Woodpecker ×1; соответствие звуку на слух не проверено
+birdaudioproject,XC1191997 - Common Blackbird - Turdus merula.wav,Common Blackbird,Turdus merula,true,колонка species в 1 окнах: Common Blackbird ×1; соответствие звуку на слух не проверено
+birdaudioproject,XC1197671 - Hooded Crow - Corvus cornix cornix.wav,Corvus cornix,Corvus cornix,true,колонка species в 2 окнах: Corvus cornix ×2; соответствие звуку на слух не проверено
+birdaudioproject,XC1199412 - Eurasian Siskin - Spinus spinus.wav,Eurasian Siskin,Spinus spinus,true,колонка species в 2 окнах: Eurasian Siskin ×2; соответствие звуку на слух не проверено
+birdaudioproject,XC1199968 - Common Chaffinch - Fringilla coelebs.wav,Common Chaffinch,Fringilla coelebs,true,колонка species в 5 окнах: Common Chaffinch ×5; соответствие звуку на слух не проверено
+birdaudioproject,XC1200140 - Eurasian Blue Tit - Cyanistes caeruleus.wav,Eurasian Blue Tit,Cyanistes caeruleus,true,колонка species в 2 окнах: Eurasian Blue Tit ×2; соответствие звуку на слух не проверено
+birdaudioproject,XC1200146 - European Robin - Erithacus rubecula.wav,European Robin,Erithacus rubecula,true,колонка species в 2 окнах: European Robin ×2; соответствие звуку на слух не проверено
+birdaudioproject,XC493314 - Yellowhammer - Emberiza citrinella.mp3,Yellowhammer,,false,вне 50 видов пилота (Emberiza citrinella); колонка species в 2 окнах: Yellowhammer ×2; соответствие звуку на слух не проверено
+birdaudioproject,XC517421 - Bohemian Waxwing - Bombycilla garrulus.wav,Bohemian Waxwing,,false,вне 50 видов пилота (Bombycilla garrulus); колонка species в 4 окнах: Bohemian Waxwing ×4; соответствие звуку на слух не проверено
+birdaudioproject,XC548700 - Eurasian Skylark - Alauda arvensis arvensis.wav,Eurasian Skylark,,false,вне 50 видов пилота (Alauda arvensis); колонка species в 2 окнах: Eurasian Skylark ×2; соответствие звуку на слух не проверено
+birdaudioproject,XC556840 - European Goldfinch - Carduelis carduelis.wav,European Goldfinch,Carduelis carduelis,true,колонка species в 2 окнах: European Goldfinch ×2; соответствие звуку на слух не проверено
+birdaudioproject,XC650088 - Common Redstart - Phoenicurus phoenicurus.mp3,Common Redstart,Phoenicurus phoenicurus,true,колонка species в 2 окнах: Common Redstart ×2; соответствие звуку на слух не проверено
+birdaudioproject,XC670876 - Eurasian Tree Sparrow - Passer montanus.mp3,Eurasian Tree Sparrow,Passer montanus,true,колонка species в 2 окнах: Eurasian Tree Sparrow ×2; соответствие звуку на слух не проверено
+birdaudioproject,XC686577 - Fieldfare - Turdus pilaris.wav,Fieldfare,Turdus pilaris,true,колонка species в 2 окнах: Fieldfare ×2; соответствие звуку на слух не проверено
+birdaudioproject,XC788066 - Eurasian Bullfinch - Pyrrhula pyrrhula.mp3,Eurasian Bullfinch,Pyrrhula pyrrhula,true,колонка species в 4 окнах: Eurasian Bullfinch ×4; соответствие звуку на слух не проверено
+birdaudioproject,XC908609 - Willow Warbler - Phylloscopus trochilus.wav,Willow Warbler,Phylloscopus trochilus,true,колонка species в 2 окнах: Willow Warbler ×2; соответствие звуку на слух не проверено
+birdaudioproject,XC921195 - Common Cuckoo - Cuculus canorus.wav,Common Cuckoo,,false,вне 50 видов пилота (Cuculus canorus); колонка species в 2 окнах: Common Cuckoo ×2; соответствие звуку на слух не проверено
+birdaudioproject,XC927958 - Eurasian Nuthatch - Sitta europaea.wav,Eurasian Nuthatch,Sitta europaea,true,колонка species в 2 окнах: Eurasian Nuthatch ×2; соответствие звуку на слух не проверено
+birdaudioproject,XC949406.mp3,Parus major,Parus major,true,"колонка species в 5 окнах: Parus major ×5; вид только из колонки species, в имени файла его нет; соответствие звуку на слух не проверено"
+birdaudioproject,XC971285 - Eurasian Jay - Garrulus glandarius.wav,Eurasian Jay,Garrulus glandarius,true,колонка species в 2 окнах: Eurasian Jay ×2; соответствие звуку на слух не проверено
+birdaudioproject,XC972604 - Eurasian Blue Tit - Cyanistes caeruleus.wav,Eurasian Blue Tit,Cyanistes caeruleus,true,колонка species в 4 окнах: Eurasian Blue Tit ×4; соответствие звуку на слух не проверено
+birdaudioproject,XC995266 - Common Starling - Sturnus vulgaris vulgaris.wav,Common Starling,Sturnus vulgaris,true,колонка species в 1 окнах: Common Starling ×1; соответствие звуку на слух не проверено
+praktika_zvyagintsev,noise_ветер,,,false,"не птица: шум или посторонний звук, вид не назначается"
+praktika_zvyagintsev,noise_дорога,,,false,"не птица: шум или посторонний звук, вид не назначается"
+praktika_zvyagintsev,noise_помехи,,,false,"не птица: шум или посторонний звук, вид не назначается"
+praktika_zvyagintsev,noise_прибой,,,false,"не птица: шум или посторонний звук, вид не назначается"
+praktika_zvyagintsev,noise_радиоэфир,,,false,"не птица: шум или посторонний звук, вид не назначается"
+praktika_zvyagintsev,аист_белый,аист белый,,false,"вне 50 видов пилота (Ciconia ciconia); орнитолог на слух: звук не совпадает с именем файла, вид не назначается"
+praktika_zvyagintsev,аист_чёрный,аист чёрный,,false,вне 50 видов пилота (Ciconia nigra); орнитолог на слух: звук совпадает с именем файла
+praktika_zvyagintsev,бекас,бекас,,false,вне 50 видов пилота (Gallinago gallinago); орнитолог на слух: звук совпадает с именем файла
+praktika_zvyagintsev,белая_трясогузка,белая трясогузка,,false,вне 50 видов пилота (Motacilla alba); орнитолог на слух: звук совпадает с именем файла
+praktika_zvyagintsev,беркут,беркут,,false,вне 50 видов пилота (Aquila chrysaetos); орнитолог на слух: звук совпадает с именем файла
+praktika_zvyagintsev,большой_пестрый_дятел,большой пестрый дятел,,false,вне 50 видов пилота (Dendrocopos major); орнитолог на слух: звук совпадает с именем файла
+praktika_zvyagintsev,варакушка,варакушка,Luscinia svecica,true,орнитолог на слух: звук совпадает с именем файла
+praktika_zvyagintsev,ворон,ворон,,false,"орнитолог на слух: звук не совпадает с именем файла, вид не назначается"
+praktika_zvyagintsev,городской_воробей,городской воробей,Passer domesticus,true,"орнитолог на слух: звук совпадает с именем, домовый воробей"
+praktika_zvyagintsev,грач,грач,,false,"орнитолог на слух: звук не совпадает с именем файла, вид не назначается"
+praktika_zvyagintsev,дрозд_белобровик,дрозд белобровик,Turdus iliacus,true,орнитолог на слух: звук совпадает с именем файла
+praktika_zvyagintsev,дрозд_рябинник,дрозд рябинник,Turdus pilaris,true,орнитолог на слух: звук совпадает с именем файла
+praktika_zvyagintsev,дубонос,дубонос,Coccothraustes coccothraustes,true,орнитолог на слух: звук совпадает с именем файла
+praktika_zvyagintsev,жаворонок_полевой,жаворонок полевой,,false,вне 50 видов пилота (Alauda arvensis); орнитолог на слух: звук совпадает с именем файла
+praktika_zvyagintsev,желтая_трясогузка,желтая трясогузка,,false,вне 50 видов пилота (Motacilla flava); орнитолог на слух: звук совпадает с именем файла
+praktika_zvyagintsev,жулан_обыкновенный,жулан обыкновенный,Lanius collurio,true,орнитолог на слух: звук совпадает с именем файла
+praktika_zvyagintsev,журавль_серый,журавль серый,,false,"вне 50 видов пилота (Grus grus); орнитолог на слух: звук не совпадает с именем файла, вид не назначается"
+praktika_zvyagintsev,зарянка,зарянка,Erithacus rubecula,true,орнитолог на слух: звук совпадает с именем файла
+praktika_zvyagintsev,зеленая_пересмешка,зеленая пересмешка,,false,вне 50 видов пилота (Hippolais icterina); орнитолог на слух: звук совпадает с именем файла
+praktika_zvyagintsev,зеленушка,зеленушка,Chloris chloris,true,орнитолог на слух: звук совпадает с именем файла
+praktika_zvyagintsev,зяблик,зяблик,Fringilla coelebs,true,в окнах очереди ORN-003 типичной песни зяблика по спектрограмме не видно; орнитолог на слух: звук совпадает с именем файла
+praktika_zvyagintsev,иволга,иволга,Oriolus oriolus,true,в тихих окнах очереди свист иволги по спектрограмме не подтверждён; орнитолог на слух: звук совпадает с именем файла
+praktika_zvyagintsev,канюк,канюк,,false,"вне 50 видов пилота (Buteo buteo); орнитолог на слух: звук не совпадает с именем файла, вид не назначается"
+praktika_zvyagintsev,кобчик,кобчик,,false,вне 50 видов пилота (Falco vespertinus); орнитолог на слух: звук совпадает с именем файла
+praktika_zvyagintsev,коноплянка,коноплянка,,false,вне 50 видов пилота (Linaria cannabina); орнитолог на слух: звук совпадает с именем файла
+praktika_zvyagintsev,коростель,коростель,,false,"вне 50 видов пилота (Crex crex); орнитолог на слух: звук не совпадает с именем файла, вид не назначается"
+praktika_zvyagintsev,крапивник,крапивник,Troglodytes troglodytes,true,орнитолог на слух: звук совпадает с именем файла
+praktika_zvyagintsev,кукушка,кукушка,,false,"вне 50 видов пилота (Cuculus canorus); орнитолог на слух: звук не совпадает с именем файла, вид не назначается"
+praktika_zvyagintsev,лазоревка,лазоревка,Cyanistes caeruleus,true,орнитолог на слух: звук совпадает с именем файла
+praktika_zvyagintsev,лесной_конек,лесной конек,,false,вне 50 видов пилота (Anthus trivialis); орнитолог на слух: звук совпадает с именем файла
+praktika_zvyagintsev,луговой_чекан,луговой чекан,Saxicola rubetra,true,орнитолог на слух: звук совпадает с именем файла
+praktika_zvyagintsev,лысуха,лысуха,,false,"вне 50 видов пилота (Fulica atra); орнитолог на слух: звук не совпадает с именем файла, вид не назначается"
+praktika_zvyagintsev,московка,московка,,false,"орнитолог на слух: звук не совпадает с именем файла, вид не назначается"
+praktika_zvyagintsev,мухоловка_пеструшка,мухоловка пеструшка,,false,вне 50 видов пилота (Ficedula hypoleuca); орнитолог на слух: звук совпадает с именем файла
+praktika_zvyagintsev,овсянка,овсянка,,false,"по имени только «овсянка», вид рода Emberiza не указан; овсянок нет в 50 видах пилота; орнитолог на слух: звук совпадает с именем файла"
+praktika_zvyagintsev,орлан_белохвост,орлан белохвост,,false,"вне 50 видов пилота (Haliaeetus albicilla); орнитолог на слух: звук не совпадает с именем файла, вид не назначается"
+praktika_zvyagintsev,певчий_дрозд,певчий дрозд,Turdus philomelos,true,орнитолог на слух: звук совпадает с именем файла
+praktika_zvyagintsev,пеночка_теньковка,пеночка теньковка,Phylloscopus collybita,true,орнитолог на слух: звук совпадает с именем файла
+praktika_zvyagintsev,перепел,перепел,,false,"вне 50 видов пилота (Coturnix coturnix); орнитолог на слух: звук не совпадает с именем файла, вид не назначается"
+praktika_zvyagintsev,поползень,поползень,,false,"орнитолог на слух: звук не совпадает с именем файла, вид не назначается"
+praktika_zvyagintsev,пустельга,пустельга,,false,"вне 50 видов пилота (Falco tinnunculus); имя «пустельга» без уточнения; принята обыкновенная пустельга; орнитолог на слух: звук не совпадает с именем файла, вид не назначается"
+praktika_zvyagintsev,свиристель,свиристель,,false,вне 50 видов пилота (Bombycilla garrulus); орнитолог на слух: звук совпадает с именем файла
+praktika_zvyagintsev,серая_славка,серая славка,,false,вне 50 видов пилота (Curruca communis); орнитолог на слух: звук совпадает с именем файла
+praktika_zvyagintsev,серый_гусь,серый гусь,,false,"вне 50 видов пилота (Anser anser); орнитолог на слух: звук не совпадает с именем файла, вид не назначается"
+praktika_zvyagintsev,синица_большая,синица большая,Parus major,true,орнитолог на слух: звук совпадает с именем файла
+praktika_zvyagintsev,скворец,скворец,Sturnus vulgaris,true,орнитолог на слух: звук совпадает с именем файла
+praktika_zvyagintsev,снегирь,снегирь,,false,"орнитолог на слух: звук не совпадает с именем файла, вид не назначается"
+praktika_zvyagintsev,сойка,сойка,Garrulus glandarius,true,орнитолог на слух: звук совпадает с именем файла
+praktika_zvyagintsev,соловей,соловей,Luscinia luscinia,true,имя «соловей» без уточнения; принят обыкновенный соловей региона; орнитолог на слух: звук совпадает с именем файла
+praktika_zvyagintsev,сорока,сорока,,false,"орнитолог на слух: звук не совпадает с именем файла, вид не назначается"
