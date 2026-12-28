@@ -9,10 +9,10 @@ Solovei_frag_0031.wav,conflict colab/bird_practic,colab: no_bird; bird_practic: 
 Varakushka_frag_0005.wav,conflict colab/bird_practic,"colab: no_bird; bird_practic: bird; агент по спектрограмме (ORN-003 Q0008): bird/dense — песня, несколько фраз",,
 Varakushka_frag_0006.wav,conflict colab/bird_practic,colab: no_bird; bird_practic: bird; агент по спектрограмме (ORN-003 Q0009): bird/dense — тихие структурные элементы 2.5-4 кГц на всё окно,,
 Varakushka_frag_0011.wav,conflict colab/bird_practic,colab: no_bird; bird_practic: bird; агент по спектрограмме (ORN-003 Q0010): bird/dense — повторяющиеся фразы на всё окно,,
-Varakushka_frag_0020.wav,conflict colab/bird_practic,colab: no_bird; bird_practic: bird; агент по спектрограмме (ORN-003 Q0011): bird/dense — повторяющиеся фразы,,
+Varakushka_frag_0020.wav,conflict colab/bird_practic,colab: no_bird; bird_practic: bird; агент по спектрограмме (ORN-003 Q0011): bird/dense — повторяющиеся фразы; орнитолог на слух: bird/sparse,bird,sparse
 Zelyonaja_penochka_frag_0023.wav,conflict colab/bird_practic,"colab: no_bird; bird_practic: bird; агент по спектрограмме (ORN-003 Q0012): bird/truncated — высокие штрихи 6-9 кГц со второй половины, обрываются краем окна",,
 Zjablik_frag_0013.wav,conflict colab/bird_practic,colab: bird; bird_practic: no_bird; агент по спектрограмме (ORN-003 Q0013): bird/sparse — слабый тональный элемент около 3 кГц,,
-Zjablik_frag_0025.wav,conflict colab/bird_practic,"colab: no_bird; bird_practic: bird; агент по спектрограмме (ORN-003 Q0014): bird/dense — песня зяблика, громко",,
+Zjablik_frag_0025.wav,conflict colab/bird_practic,"colab: no_bird; bird_practic: bird; агент по спектрограмме (ORN-003 Q0014): bird/dense — песня зяблика, громко; орнитолог на слух: bird/dense",bird,dense
 chelovek-nervnichaet-ego-serdce-bystro-betsya(zvukovmir.com)_frag_0012.wav,conflict colab/bird_practic,colab: bird; bird_practic: no_bird; агент по спектрограмме (ORN-003 Q0015): no_bird — только низкочастотные удары сердца,,
 dolphins_underwater_song_clicks_noise_caribbean_mexico_frag_0003.wav,conflict colab/bird_practic,colab: no_bird; bird_practic: bird; агент по спектрограмме (ORN-003 Q0016): no_bird — щелчки дельфинов и подводный шум,,
 dolphins_underwater_song_clicks_noise_caribbean_mexico_frag_0006.wav,conflict colab/bird_practic,"colab: no_bird; bird_practic: bird; агент по спектрограмме (ORN-003 Q0017): no_bird — свисты дельфинов, гармоничные дуги, подводная запись",,
