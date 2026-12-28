@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { Brand } from "../components/Brand";
 import { ApiError, login } from "../api/client";
 import { writeSession, type SessionTokens } from "../auth/session";
 
@@ -45,9 +46,8 @@ export function LoginStub({ onEnter }: LoginStubProps) {
   return (
     <main className="login">
       <form className="login-card" onSubmit={handleSubmit}>
-        <p className="eyebrow">AI-bird</p>
-        <h1>Вход</h1>
-        <p className="note">Демо-стенд: проверка через Backend auth.</p>
+        <Brand />
+        <h1>Вход в панель</h1>
         <label>
           Почта
           <input
