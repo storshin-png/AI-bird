@@ -1,5 +1,6 @@
-# Модель field-norm и golden vectors берутся из ml/models/nn1_fieldnorm/ без копии в firmware/.
-get_filename_component(NN1_MODEL_DIR "${CMAKE_CURRENT_LIST_DIR}/../../../../ml/models/nn1_fieldnorm" ABSOLUTE)
+# Модель field-norm и golden vectors лежат рядом с компонентом, в model/.
+# Копия совпадает с ml/models/nn1_fieldnorm/, чтобы сборка не зависела от каталога вне firmware/sensor.
+get_filename_component(NN1_MODEL_DIR "${CMAKE_CURRENT_LIST_DIR}/model" ABSOLUTE)
 set(NN1_MODEL_FILE "${NN1_MODEL_DIR}/nn1_fieldnorm.espdl")
 
 idf_component_register(
